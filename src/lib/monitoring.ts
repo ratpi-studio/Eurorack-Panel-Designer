@@ -4,6 +4,7 @@ import * as Sentry from "@sentry/react";
 export type MonitoredFlow =
   | "3d-view"
   | "autosave"
+  | "export-json"
   | "export-kicad"
   | "export-png"
   | "export-stl"

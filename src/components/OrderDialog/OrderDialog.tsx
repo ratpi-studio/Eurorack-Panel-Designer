@@ -6,6 +6,7 @@ import { useI18n } from "@i18n/I18nContext";
 import { collectTextFontIds, hasDesignElements } from "@lib/designLayer";
 import { getVisibleElements, withoutHiddenElements } from "@lib/elementVisibility";
 import { reportError } from "@lib/monitoring";
+import { recordEditorAction } from "@lib/editorMetrics";
 import {
   OrderRequestError,
   computeOrderMountingHoles,
@@ -158,13 +159,16 @@ export function OrderDialog({ model, onClose }: OrderDialogProps) {
   }, [isSubmitting, onClose]);
 
   const handleSubmit = () => {
+    recordEditorAction({ action: "order.create", outcome: "started" });
     setIsSubmitting(true);
     setErrorMessage(null);
     createOrder(model, filaments)
       .then((code) => {
+        recordEditorAction({ action: "order.create", outcome: "success" });
         window.location.assign(`/order/${encodeURIComponent(code)}`);
       })
       .catch((error: unknown) => {
+        recordEditorAction({ action: "order.create", outcome: "failure" });
         reportError(error, "order-create");
         setErrorMessage(describeOrderError(error, copy));
         setIsSubmitting(false);

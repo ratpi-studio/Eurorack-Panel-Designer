@@ -6,6 +6,7 @@ import { useI18n } from "@i18n/I18nContext";
 import { buildShareCardPng } from "@lib/canvas/shareCard";
 import { withoutHiddenElements } from "@lib/elementVisibility";
 import { reportError } from "@lib/monitoring";
+import { recordEditorAction } from "@lib/editorMetrics";
 import { type MountingHole, type PanelModel } from "@lib/panelTypes";
 import {
   SHARE_CARD_SITE,
@@ -78,6 +79,7 @@ export function ShareDialog({ model, mountingHoles, projectName, onClose }: Shar
   }, [isCopied]);
 
   const handleCreate = () => {
+    recordEditorAction({ action: "share.create", outcome: "started" });
     setState({ status: "creating" });
     const shared = withoutHiddenElements(model);
     const name = projectName.trim() || copy.untitled;
@@ -95,9 +97,11 @@ export function ShareDialog({ model, mountingHoles, projectName, onClose }: Shar
         return createShare({ model: shared, name, size, cardDataUrl });
       })
       .then((code) => {
+        recordEditorAction({ action: "share.create", outcome: "success" });
         setState({ status: "ready", url: sharePageUrl(code, window.location.origin) });
       })
       .catch((error: unknown) => {
+        recordEditorAction({ action: "share.create", outcome: "failure" });
         reportError(error, "share-create");
         setState({ status: "failed", message: describeShareError(error, copy) });
       });

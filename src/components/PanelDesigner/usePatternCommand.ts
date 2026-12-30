@@ -1,5 +1,6 @@
 import React from "react";
 
+import { recordEditorAction } from "@lib/editorMetrics";
 import { getVisibleElements } from "@lib/elementVisibility";
 import type { PanelElement, PanelModel, Vector2 } from "@lib/panelTypes";
 import {
@@ -125,6 +126,7 @@ export function usePatternCommand({
       ...applied.copies.map((copy) => copy.id),
     ]);
     setTool(null);
+    recordEditorAction({ action: "pattern.apply", pattern: tool.kind });
     return true;
   }, [holeRotation, selection, setSelectedElementIds, tool, updateModel]);
 

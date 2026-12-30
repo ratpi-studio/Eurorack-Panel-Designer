@@ -10,6 +10,7 @@ import {
 import { type MountingHole, type PanelModel } from "@lib/panelTypes";
 import { buildPanelPngDataUrl } from "@lib/canvas/exportPng";
 import { collectTextFontIds } from "@lib/designLayer";
+import { recordEditorAction, startEditorExport } from "@lib/editorMetrics";
 import {
   DEFAULT_EXPORT_FORMAT,
   getPreferredExportFormat,
@@ -155,6 +156,7 @@ export function useProjects({
     setLastDeletedProject(null);
     setSelectedSavedName(trimmedName);
     setStatus(t.projects.messages.saveSuccess(trimmedName), "success");
+    recordEditorAction({ action: "project.save" });
   }, [markSavedState, panelModel, projectName, serializedModel, setStatus, t, trySaveProject]);
 
   const handleLoadProject = React.useCallback(
@@ -175,6 +177,7 @@ export function useProjects({
       setLastDeletedProject(null);
       setSelectedSavedName(name);
       setStatus(t.projects.messages.loadSuccess(name), "success");
+      recordEditorAction({ action: "project.open" });
     },
     [
       clearHistory,
@@ -189,16 +192,27 @@ export function useProjects({
   );
 
   const handleExportJson = React.useCallback(() => {
-    const payload = serializePanelModel(panelModel);
-    const blob = new Blob([payload], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    const baseName = (projectName || "panel").trim().replace(/\s+/g, "-");
-    link.download = `${baseName || "panel"}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-    setStatus(t.projects.messages.jsonExport, "success");
+    const finishExport = startEditorExport("json");
+    try {
+      const payload = serializePanelModel(panelModel);
+      const blob = new Blob([payload], { type: "application/json" });
+      const link = document.createElement("a");
+      const baseName = (projectName || "panel").trim().replace(/\s+/g, "-");
+      link.download = `${baseName || "panel"}.json`;
+      const url = URL.createObjectURL(blob);
+      try {
+        link.href = url;
+        link.click();
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      finishExport("success");
+      setStatus(t.projects.messages.jsonExport, "success");
+    } catch (error) {
+      finishExport("failure");
+      reportError(error, "export-json");
+      setStatus(t.projects.messages.jsonExportError, "error");
+    }
   }, [panelModel, projectName, setStatus, t.projects.messages]);
 
   const handleImportJson = React.useCallback(
@@ -218,6 +232,7 @@ export function useProjects({
           setPlacementType(null);
           resetView();
           setStatus(t.projects.messages.importSuccess(file.name), "success");
+          recordEditorAction({ action: "project.import" });
         })
         .catch(() => {
           setStatus(t.projects.messages.importError, "error");
@@ -290,9 +305,11 @@ export function useProjects({
   ]);
 
   const handleExportPng = React.useCallback(() => {
+    const finishExport = startEditorExport("png");
     renderPanelPng()
       .then((url) => {
         if (!url) {
+          finishExport("failure");
           setStatus(t.projects.messages.pngError, "error");
           return;
         }
@@ -301,9 +318,11 @@ export function useProjects({
         link.download = `${baseName || "panel"}.png`;
         link.href = url;
         link.click();
+        finishExport("success");
         setStatus(t.projects.messages.pngSuccess, "success");
       })
       .catch((error) => {
+        finishExport("failure");
         reportError(error, "export-png");
         setStatus(t.projects.messages.pngError, "error");
       });
@@ -313,6 +332,7 @@ export function useProjects({
   // the startup bundle: they load on demand, like the STL one. Texts need their fonts loaded to be
   // turned into outlines.
   const handleExportSvg = React.useCallback(() => {
+    const finishExport = startEditorExport("svg");
     Promise.all([import("@lib/exportSvg"), loadTextFonts(collectTextFontIds(outputModel.elements))])
       .then(([{ buildPanelSvg }]) => {
         const svg = buildPanelSvg(outputModel, mountingHoles, {
@@ -329,15 +349,18 @@ export function useProjects({
         link.href = url;
         link.click();
         URL.revokeObjectURL(url);
+        finishExport("success");
         setStatus(t.projects.messages.svgExport, "success");
       })
       .catch((error) => {
+        finishExport("failure");
         reportError(error, "export-svg");
         setStatus(t.projects.messages.svgError, "error");
       });
   }, [mountingHoles, outputModel, projectName, setStatus, t.projects.messages]);
 
   const handleExportKicadSvg = React.useCallback(() => {
+    const finishExport = startEditorExport("kicadSvg");
     import("@lib/exportKicad")
       .then(({ buildKicadEdgeCutsSvg }) => {
         const svg = buildKicadEdgeCutsSvg(outputModel, mountingHoles);
@@ -349,15 +372,18 @@ export function useProjects({
         link.href = url;
         link.click();
         URL.revokeObjectURL(url);
+        finishExport("success");
         setStatus(t.projects.messages.kicadSvgExport, "success");
       })
       .catch((error) => {
+        finishExport("failure");
         reportError(error, "export-kicad");
         setStatus(t.projects.messages.kicadError, "error");
       });
   }, [mountingHoles, outputModel, projectName, setStatus, t.projects.messages]);
 
   const handleExportKicadPcb = React.useCallback(() => {
+    const finishExport = startEditorExport("kicadPcb");
     import("@lib/exportKicad")
       .then(({ buildKicadPcbFile }) => {
         const pcb = buildKicadPcbFile(outputModel, mountingHoles);
@@ -369,9 +395,11 @@ export function useProjects({
         link.href = url;
         link.click();
         URL.revokeObjectURL(url);
+        finishExport("success");
         setStatus(t.projects.messages.kicadPcbExport, "success");
       })
       .catch((error) => {
+        finishExport("failure");
         reportError(error, "export-kicad");
         setStatus(t.projects.messages.kicadError, "error");
       });
@@ -383,6 +411,7 @@ export function useProjects({
         return;
       }
 
+      const finishExport = startEditorExport("stl");
       Promise.all([
         import("@lib/exportStl"),
         loadTextFonts(collectTextFontIds(outputModel.elements)),
@@ -404,6 +433,7 @@ export function useProjects({
           link.href = url;
           link.click();
           URL.revokeObjectURL(url);
+          finishExport("success");
           setStatus(
             warnings.length
               ? t.projects.messages.stlExportWithWarnings(warnings.length)
@@ -412,6 +442,7 @@ export function useProjects({
           );
         })
         .catch((error) => {
+          finishExport("failure");
           console.error("Failed to export STL", error);
           reportError(error, "export-stl");
           setStatus(t.projects.messages.stlError, "error");

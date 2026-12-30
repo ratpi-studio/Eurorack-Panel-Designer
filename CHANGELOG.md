@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.2 - 2026-12-30
+
+- The editor records counts for key actions and measures how long exports take. The Terms of use describe the usage metrics sent to Sentry.
+
 ## 0.20.1 - 2026-12-30
 
 - Updated the app's dependencies and kept custom text rendering and exports working with the new version of Three.js.

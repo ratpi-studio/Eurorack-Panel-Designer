@@ -12,6 +12,7 @@ import {
 import React from "react";
 
 import { iconLabelProps } from "@components/Tooltip/TooltipLayer";
+import { recordEditorAction } from "@lib/editorMetrics";
 
 import { PAGE_PATHS } from "../../seo/paths";
 import * as styles from "./PanelDesigner.css";
@@ -76,7 +77,12 @@ export function ResourcesMenu({ copy }: ResourcesMenuProps) {
       <button
         type="button"
         className={styles.changelogButton}
-        onClick={() => setIsOpen((open) => !open)}
+        onClick={() => {
+          if (!isOpen) {
+            recordEditorAction({ action: "resources.open" });
+          }
+          setIsOpen(!isOpen);
+        }}
         aria-expanded={isOpen}
         aria-controls={menuId}
         {...iconLabelProps(copy.label)}

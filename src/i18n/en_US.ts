@@ -306,6 +306,7 @@ interface Translations {
       pngError: string;
       pngSuccess: string;
       jsonExport: string;
+      jsonExportError: string;
       svgExport: string;
       svgError: string;
       kicadSvgExport: string;
@@ -871,6 +872,7 @@ export const enUS: Translations = {
       pngError: "Canvas not available for PNG export.",
       pngSuccess: "PNG export created.",
       jsonExport: "JSON export created.",
+      jsonExportError: "Failed to create the JSON export.",
       svgExport: "SVG export created.",
       svgError: "Failed to generate SVG export.",
       kicadSvgExport: "KiCad Edge.Cuts SVG created.",

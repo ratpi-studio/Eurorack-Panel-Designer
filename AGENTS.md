@@ -187,3 +187,4 @@ Prefer Vite+ commands when working in the repository:
 - Releases are named after the commit SHA; there is no release file to bump.
 - When a user-facing flow catches an error to show its own message, also report it with `reportError` from `@lib/monitoring` (`reportDegradation` for fallbacks that return a degraded result).
 - Session replay only records sessions that hit an error, and keeps form inputs masked.
+- Usage counts and export durations go through `src/lib/editorMetrics.ts`. Record them from action handlers using fixed categories for actions, formats, and results. The metrics filter removes the user attributes that Sentry adds before sending.

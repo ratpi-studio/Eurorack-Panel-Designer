@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/react";
 import type { RootOptions } from "react-dom/client";
 
+import { filterEditorMetric } from "@lib/editorMetrics";
 import { getAnonymousUserId, getErrorFingerprint } from "@lib/monitoring";
 
 declare global {
@@ -39,6 +40,7 @@ if (sentryEnabled) {
     tracesSampleRate: 1.0,
     replaysSessionSampleRate: 0,
     replaysOnErrorSampleRate: 1.0,
+    beforeSendMetric: filterEditorMetric,
     beforeSend(event, hint) {
       const fingerprint = getErrorFingerprint(hint.originalException);
       if (fingerprint) {

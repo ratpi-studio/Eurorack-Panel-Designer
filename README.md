@@ -107,6 +107,23 @@ pnpm add @salnika/uipirate@file:vendor/salnika-uipirate-<version>.tgz
 | `vp lint`      | Run oxlint with the project config.       |
 | `vp check`     | Run formatting, linting, and type checks. |
 
+## Sentry usage metrics
+
+In Sentry, open **Explore → Metrics**, select the editor project, and filter to `vercel-production`. Use **Save As** to add these views to a dashboard. [Application Metrics documentation](https://docs.sentry.io/platforms/javascript/guides/react/metrics/)
+
+| View                        | Metric and aggregation                                                                                               | Break down by            |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| Editor usage                | `editor.action`, sum                                                                                                 | `action`                 |
+| Palette and placements      | `editor.action`, sum, filter `action` to `palette.select` or `element.place`                                         | `element_type`           |
+| View and pattern usage      | `editor.action`, sum, filter `action` to `view.select` or `pattern.apply`                                            | `view_mode` or `pattern` |
+| Export attempts and results | `editor.export`, sum                                                                                                 | `format`, `outcome`      |
+| Export time                 | `editor.export.duration`, p50 and p95 in milliseconds                                                                | `format`, `outcome`      |
+| Share and order steps       | `editor.action`, sum, filter `action` to `share.open`, `share.create`, `order.open`, `order.create` and `order.etsy` | `action`, `outcome`      |
+
+The counters measure actions. Repeated actions contribute multiple counts. Each export attempt emits `started` and then `success` or `failure` if it completes. Calculate the failure rate as failures divided by successes plus failures. Success means the browser received the file for download. `order.etsy` counts clicks on the Etsy button on the order page. Sales are recorded by Etsy.
+
+Metrics run on official builds using the existing Sentry configuration and tunnel. Action attributes come from a fixed vocabulary. Export measurements contain the format, outcome and duration. The SDK's browser user ID is removed from these metrics. Vercel Web Analytics supplies visit counts, and Sentry's browser traces supply page performance and Web Vitals.
+
 ## Usage tips
 
 - Adjust panel width through either the mm or HP input; the other unit updates instantly and the canvas resizes. Panels are a few tenths of a millimeter narrower than their HP pitch, as Doepfer's A-100 construction details list them, so modules can be screwed side by side; the widths that table leaves out are cut `PANEL_WIDTH_CLEARANCE_MM` (0.35 mm) under the grid. The height comes from the format (128.5 mm in 3U).

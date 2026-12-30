@@ -13,7 +13,7 @@ import type { ContentPage } from "../types";
  * The day these terms last changed. Change it with the text, and mention the change in the
  * changelog: the terms say both are where users learn of a change.
  */
-const TERMS_UPDATED = "2026-10-15";
+const TERMS_UPDATED = "2026-12-30";
 
 const SITE_HOST = new URL(SITE_ORIGIN).host;
 
@@ -200,10 +200,16 @@ function Body() {
               address and the requests of your browser to deliver the pages.
             </li>
             <li>
-              <strong>Audience.</strong> The editor counts visits with Vercel Web Analytics, without
-              cookies: it records the page, the referring site, the country, the browser and the
-              type of device, and cannot tell who you are. The content pages, such as this one,
-              count nothing.
+              <strong>Audience.</strong> The editor and the content pages count visits with Vercel
+              Web Analytics, without cookies. It records the page, the referring site, the country,
+              the browser and the type of device.
+            </li>
+            <li>
+              <strong>Usage metrics.</strong> The editor sends Sentry the categories of selected
+              actions, such as placing a component, opening the 3D view, or exporting a panel. It
+              also records export formats, results and generation times. The editor sends these
+              measurements through our server to Sentry in Germany. Sentry can link them to
+              technical traces for troubleshooting.
             </li>
             <li>
               <strong>Error reports.</strong> When the editor runs into an error, it sends a report
@@ -217,10 +223,10 @@ function Body() {
             </li>
           </ul>
           <p>
-            Audience and error reports rest on our legitimate interest in keeping the service
-            working and knowing how it is used; orders rest on the order you place. We keep this
-            data only as long as these purposes need it, we never sell it, and we use it for nothing
-            else.
+            Audience measurement, usage metrics and error reports rest on our legitimate interest in
+            keeping the service working and knowing how it is used. Orders rest on the order you
+            place. We keep this data only as long as these purposes need it, we never sell it, and
+            we use it for nothing else.
           </p>
           <p>
             Under the GDPR, you may ask to access, correct or delete your data, or object to its

@@ -52,6 +52,7 @@ import {
   type Vector2,
 } from "@lib/panelTypes";
 import { getVisibleElements } from "@lib/elementVisibility";
+import { recordEditorAction } from "@lib/editorMetrics";
 import { isOrderingEnabled } from "@lib/order";
 import type { PanelFormat, PanelSystem } from "@lib/panelFormat";
 import { setPanelFormat, setPanelHeightMm, setPanelWidthHp, setPanelWidthMm } from "@lib/panelSize";
@@ -494,7 +495,9 @@ export function PanelDesigner() {
 
   const handlePlaceElement = React.useCallback(
     (type: PanelElementType, positionMm: Vector2) => {
-      return addElement(type, positionMm);
+      const id = addElement(type, positionMm);
+      recordEditorAction({ action: "element.place", element_type: type });
+      return id;
     },
     [addElement],
   );
@@ -823,6 +826,7 @@ export function PanelDesigner() {
       clearSelection();
       setPlacementType(type);
       if (type) {
+        recordEditorAction({ action: "palette.select", element_type: type });
         setRightPanelTab("properties");
       }
       // Elements are placed on the 2D canvas: bring it back next to the 3D view.
@@ -834,6 +838,7 @@ export function PanelDesigner() {
   );
 
   const handleOpenSvgArtworkModal = React.useCallback(() => {
+    recordEditorAction({ action: "palette.select", element_type: PanelElementType.SvgArtwork });
     clearSelection();
     setPlacementType(null);
     setIsSvgArtworkModalOpen(true);
@@ -845,6 +850,7 @@ export function PanelDesigner() {
       setMountingHolesSelected(false);
       selectReferenceImage(false);
       addPanelElement(element);
+      recordEditorAction({ action: "element.place", element_type: element.type });
     },
     [addPanelElement, selectReferenceImage, setPlacementType],
   );
@@ -896,6 +902,7 @@ export function PanelDesigner() {
             naturalHeight: pixelHeight,
           });
           selectReferenceImage(true);
+          recordEditorAction({ action: "reference.import" });
         };
         img.src = sourceDataUrl;
       };
@@ -1103,6 +1110,7 @@ export function PanelDesigner() {
       handleSaveProject();
     }
     handleReset();
+    recordEditorAction({ action: "project.new" });
   }, [handleReset, handleSaveProject, hasUnsavedChanges]);
 
   const handleDeleteOrReset = React.useCallback(() => {
@@ -1211,8 +1219,16 @@ export function PanelDesigner() {
     onExportClick: handleExportClick,
     onExportJson: handleExportJson,
     onSelectExportFormat: handleSelectExportFormat,
-    onShare: () => setIsShareDialogOpen(true),
-    onOrderPrint: isOrderingEnabled() ? () => setIsOrderDialogOpen(true) : undefined,
+    onShare: () => {
+      recordEditorAction({ action: "share.open" });
+      setIsShareDialogOpen(true);
+    },
+    onOrderPrint: isOrderingEnabled()
+      ? () => {
+          recordEditorAction({ action: "order.open" });
+          setIsOrderDialogOpen(true);
+        }
+      : undefined,
   };
 
   const handleSelectComponent = React.useCallback(

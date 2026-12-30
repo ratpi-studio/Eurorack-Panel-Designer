@@ -4,6 +4,7 @@ import React from "react";
 import { SphereLoader } from "@components/SphereLoader/SphereLoader";
 import { useI18n } from "@i18n/I18nContext";
 import { collectTextFontIds, hasDesignElements } from "@lib/designLayer";
+import { recordEditorAction } from "@lib/editorMetrics";
 import { reportError } from "@lib/monitoring";
 import {
   OrderRequestError,
@@ -195,7 +196,10 @@ function OrderDetails({ record, copy }: { record: OrderRecord; copy: OrderCopy }
                   href={listingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={copyCode}
+                  onClick={() => {
+                    recordEditorAction({ action: "order.etsy" });
+                    copyCode();
+                  }}
                 >
                   <ShoppingBag size={20} />
                   {copy.buyCta}
