@@ -17,13 +17,20 @@ const environment = import.meta.env.VITE_SENTRY_ENVIRONMENT;
 export const sentryEnabled = Boolean(environment) && import.meta.env.PROD;
 
 if (sentryEnabled) {
+  const identifyingKeys = { deny: ["forwarded", "-ip", "remote-", "via", "-user"] };
   Sentry.init({
     dsn: import.meta.env.VITE_SENTRY_DSN,
     environment,
     release: import.meta.env.VITE_SENTRY_RELEASE || undefined,
     tunnel: import.meta.env.VITE_SENTRY_TUNNEL || undefined,
     // No IP addresses: users are counted with an anonymous id instead.
-    sendDefaultPii: false,
+    dataCollection: {
+      userInfo: false,
+      cookies: identifyingKeys,
+      httpHeaders: identifyingKeys,
+      httpBodies: [],
+      urlQueryParams: identifyingKeys,
+    },
     integrations: [
       Sentry.browserTracingIntegration(),
       // The UI copy is not sensitive; form inputs (project names) stay masked.

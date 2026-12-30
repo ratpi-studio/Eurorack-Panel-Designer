@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.1 - 2026-12-30
+
+- Updated the app's dependencies and kept custom text rendering and exports working with the new version of Three.js.
+
 ## 0.20.0 - 2026-11-11
 
 - New **blank panel templates**, at /eurorack-panel-templates/: a blank 3U Eurorack panel for every width from 1 to 42 HP, to download as an SVG outline, an STL (2 mm thick) or a KiCad board outline. They are cut at the widths Doepfer publishes, with their mounting holes on the grid of the rails, and are the very files the editor exports for a blank panel. The most common widths, such as 4, 8 or 12 HP, also have a page of their own, with the panel drawn to scale, its dimensions and the position of each hole.

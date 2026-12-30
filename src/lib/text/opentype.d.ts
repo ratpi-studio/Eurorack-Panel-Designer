@@ -1,6 +1,6 @@
-// The opentype.js build that ships with three (used by its TTFLoader) has no type declarations.
+// opentype.js has no built-in type declarations.
 // Only the parts the text layout uses are declared.
-declare module "three/examples/jsm/libs/opentype.module.js" {
+declare module "opentype.js" {
   export interface OpentypePathCommand {
     type: "M" | "L" | "Q" | "C" | "Z";
     x?: number;

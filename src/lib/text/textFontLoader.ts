@@ -1,8 +1,4 @@
-import type {
-  OpentypeFont,
-  OpentypeGlyph,
-  OpentypePathCommand,
-} from "three/examples/jsm/libs/opentype.module.js";
+import type { OpentypeFont, OpentypeGlyph, OpentypePathCommand } from "opentype.js";
 
 import { reportDegradation } from "@lib/monitoring";
 
@@ -113,7 +109,7 @@ function wrapOpentypeFont(info: TextFontInfo, font: OpentypeFont): TextFont {
 
 /** Parses a font file of the curated list. opentype.js loads on first use, in its own chunk. */
 export async function parseTextFont(id: TextFontId, data: ArrayBuffer): Promise<TextFont> {
-  const { default: opentype } = await import("three/examples/jsm/libs/opentype.module.js");
+  const { default: opentype } = await import("opentype.js");
   return wrapOpentypeFont(getTextFontInfo(id), opentype.parse(data));
 }
 
