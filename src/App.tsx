@@ -7,6 +7,7 @@ import { SharedDesign } from "@components/SharedDesign/SharedDesign";
 import { TooltipLayer } from "@components/Tooltip/TooltipLayer";
 import { I18nProvider } from "@i18n/I18nContext";
 import { readShareCodeFromPath } from "@lib/share";
+import { vars } from "@styles/theme.css";
 
 const ORDER_PATH_PREFIX = "/order/";
 
@@ -45,20 +46,20 @@ export function App() {
           position="top-right"
           toastOptions={{
             style: {
-              background: "#0b1426",
-              color: "#e2e8f0",
-              border: "1px solid #1e293b",
+              background: vars.color.field,
+              color: vars.color.textPrimary,
+              border: `1px solid ${vars.color.border}`,
             },
             success: {
               style: {
-                background: "#0b1426",
-                color: "#e2e8f0",
-                border: "1px solid #0ea5e9",
+                background: vars.color.field,
+                color: vars.color.textPrimary,
+                border: `1px solid ${vars.color.accent}`,
               },
             },
             error: {
               style: {
-                background: "#0b1426",
+                background: vars.color.field,
                 color: "#fecdd3",
                 border: "1px solid #b91c1c",
               },

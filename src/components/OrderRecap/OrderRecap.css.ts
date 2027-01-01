@@ -31,7 +31,6 @@ export const card = style({
   border: `1px solid ${vars.color.border}`,
   borderRadius: "16px",
   backgroundColor: vars.color.surface,
-  boxShadow: "0 16px 40px rgba(2, 6, 23, 0.45)",
   "@media": {
     [narrowScreen]: {
       padding: vars.spacing.lg,
@@ -105,13 +104,20 @@ export const copyButton = style({
   height: "36px",
   padding: `0 ${vars.spacing.md}`,
   borderRadius: "8px",
-  border: `1px solid ${vars.color.border}`,
-  backgroundColor: "transparent",
+  border: "none",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   cursor: "pointer",
   selectors: {
     "&:hover": {
-      borderColor: vars.color.accent,
+      backgroundColor: vars.color.hover,
+    },
+    // The code block has the color of the button: one step lighter there.
+    [`${codeBlock} &`]: {
+      backgroundColor: vars.color.hover,
+    },
+    [`${codeBlock} &:hover`]: {
+      backgroundColor: vars.color.selected,
     },
   },
 });
@@ -211,7 +217,7 @@ export const buyButton = style({
   fontSize: "16px",
   textDecoration: "none",
   backgroundColor: vars.color.accent,
-  color: "#0f172a",
+  color: vars.color.onAccent,
   cursor: "pointer",
   selectors: {
     "&:hover": {

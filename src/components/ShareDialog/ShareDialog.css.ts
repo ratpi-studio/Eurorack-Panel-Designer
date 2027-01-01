@@ -27,7 +27,7 @@ export const linkInput = style({
   padding: `0 ${vars.spacing.sm}`,
   borderRadius: "8px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: vars.color.background,
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   fontFamily: vars.font.mono,
   fontSize: "13px",
