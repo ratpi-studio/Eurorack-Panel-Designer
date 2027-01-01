@@ -4,7 +4,7 @@ import { vars } from "@styles/theme.css";
 
 const headerActionHeight = "32px";
 const phoneHeaderActionHeight = "30px";
-const headerActionBorderRadius = "999px";
+const headerActionBorderRadius = "8px";
 const headerActionPadding = `0 ${vars.spacing.md}`;
 // The header is one thin row, to leave the height to the canvas. On phones the logo and the links
 // shrink to share it.
@@ -54,7 +54,6 @@ export const logo = style({
   },
 });
 
-// Header links that only show an icon are round.
 export const githubLink = style({
   display: "inline-flex",
   alignItems: "center",
@@ -64,14 +63,13 @@ export const githubLink = style({
   boxSizing: "border-box",
   padding: 0,
   borderRadius: headerActionBorderRadius,
-  border: `1px solid ${vars.color.border}`,
-  color: vars.color.textPrimary,
+  color: vars.color.textSecondary,
   textDecoration: "none",
   fontSize: "14px",
-  transition: "background-color 150ms ease",
   selectors: {
     "&:hover": {
-      backgroundColor: "#101c33",
+      backgroundColor: vars.color.hover,
+      color: vars.color.textPrimary,
     },
   },
   "@media": {
@@ -105,22 +103,15 @@ export const supportLink = style({
   alignItems: "center",
   justifyContent: "center",
   height: headerActionHeight,
-  boxSizing: "border-box",
-  padding: `0 ${vars.spacing.sm}`,
-  borderRadius: headerActionBorderRadius,
-  border: `1px solid ${vars.color.border}`,
-  backgroundColor: vars.color.surface,
   textDecoration: "none",
-  transition: "background-color 150ms ease",
   selectors: {
     "&:hover": {
-      backgroundColor: "#101c33",
+      filter: "brightness(1.08)",
     },
   },
   "@media": {
     [phone]: {
       height: phoneHeaderActionHeight,
-      padding: 0,
     },
   },
 });
@@ -150,7 +141,6 @@ export const etsyLink = style({
   textDecoration: "none",
   fontSize: "14px",
   fontWeight: 700,
-  transition: "background-color 150ms ease, border-color 150ms ease",
   selectors: {
     "&:hover": {
       backgroundColor: "#d9561d",
@@ -182,8 +172,8 @@ export const etsyWordmark = style({
 export const card = style({
   border: `1px solid ${vars.color.border}`,
   backgroundColor: vars.color.surface,
-  borderRadius: "8px",
-  padding: vars.spacing.md,
+  borderRadius: "12px",
+  padding: vars.spacing.lg,
   display: "flex",
   flexDirection: "column",
   gap: vars.spacing.sm,
@@ -195,6 +185,19 @@ export const sectionStack = style({
   flexDirection: "column",
   gap: vars.spacing.md,
   minHeight: 0,
+});
+
+// The parts of a tab, one under the other, with a line between them.
+export const sections = style({
+  display: "flex",
+  flexDirection: "column",
+  gap: vars.spacing.lg,
+  minWidth: 0,
+});
+
+globalStyle(`${sections} > * + *`, {
+  paddingTop: vars.spacing.lg,
+  borderTop: `1px solid ${vars.color.border}`,
 });
 
 export const cardTitle = style({
@@ -223,14 +226,13 @@ export const projectNameButton = style({
   cursor: "text",
   selectors: {
     "&:hover": {
-      borderColor: vars.color.border,
-      backgroundColor: "#0b1426",
+      backgroundColor: vars.color.field,
     },
   },
 });
 
 export const projectNameText = style({
-  fontWeight: 700,
+  fontWeight: 600,
   fontSize: "16px",
   whiteSpace: "nowrap",
   overflow: "hidden",
@@ -251,7 +253,7 @@ export const projectNameInput = style({
   height: "32px",
   borderRadius: "8px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1426",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   padding: `0 ${vars.spacing.sm}`,
   fontWeight: 700,
@@ -285,7 +287,7 @@ export const savedProjectsSelect = style({
   padding: `0 ${vars.spacing.sm}`,
   borderRadius: "8px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1426",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   fontSize: "13px",
 });
@@ -303,11 +305,13 @@ export const label = style({
 
 export const textInput = style({
   width: "100%",
-  borderRadius: "6px",
+  height: "36px",
+  borderRadius: "8px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1426",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
-  padding: `${vars.spacing.xs} ${vars.spacing.sm}`,
+  fontSize: "14px",
+  padding: `0 ${vars.spacing.sm}`,
 });
 
 // Buttons line up an icon and their label.
@@ -316,7 +320,7 @@ const baseButton = {
   alignItems: "center",
   justifyContent: "center",
   gap: "6px",
-  borderRadius: "6px",
+  borderRadius: "8px",
   padding: `${vars.spacing.xs} ${vars.spacing.sm}`,
   border: "none",
   cursor: "pointer",
@@ -326,16 +330,16 @@ const baseButton = {
 export const changelogButton = style({
   ...baseButton,
   boxSizing: "border-box",
-  backgroundColor: "#0b1426",
-  color: vars.color.textPrimary,
-  border: `1px solid ${vars.color.border}`,
+  backgroundColor: "transparent",
+  color: vars.color.textSecondary,
   borderRadius: headerActionBorderRadius,
   width: headerActionHeight,
   height: headerActionHeight,
   padding: 0,
   selectors: {
     "&:hover": {
-      backgroundColor: "#101c33",
+      backgroundColor: vars.color.hover,
+      color: vars.color.textPrimary,
     },
   },
   "@media": {
@@ -365,10 +369,11 @@ export const resourcesMenu = style({
   right: 0,
   marginTop: 6,
   minWidth: "220px",
-  backgroundColor: vars.color.surface,
-  borderRadius: "8px",
+  padding: "4px",
+  backgroundColor: vars.color.field,
+  borderRadius: "10px",
   border: `1px solid ${vars.color.border}`,
-  boxShadow: "0 16px 40px rgba(15, 23, 42, 0.65)",
+  boxShadow: "0 16px 40px rgba(2, 6, 23, 0.6)",
   zIndex: 30,
   overflow: "hidden",
   display: "flex",
@@ -389,15 +394,17 @@ export const resourcesMenuLink = style({
   display: "flex",
   alignItems: "center",
   gap: vars.spacing.sm,
-  padding: `${vars.spacing.xs} ${vars.spacing.sm}`,
+  minHeight: "32px",
+  padding: `0 ${vars.spacing.sm}`,
+  borderRadius: "6px",
   color: vars.color.textPrimary,
   textDecoration: "none",
-  fontSize: "14px",
-  fontWeight: 600,
+  fontSize: "13px",
+  fontWeight: 500,
   whiteSpace: "nowrap",
   selectors: {
     "&:hover": {
-      backgroundColor: "#101c33",
+      backgroundColor: vars.color.hover,
     },
     "&:focus-visible": {
       outline: `2px solid ${vars.color.accent}`,
@@ -408,8 +415,10 @@ export const resourcesMenuLink = style({
 
 export const primaryButton = style({
   ...baseButton,
+  minHeight: "32px",
+  padding: `0 ${vars.spacing.md}`,
   backgroundColor: vars.color.accent,
-  color: "#0b1426",
+  color: vars.color.onAccent,
 });
 
 // Ordering a print is the one call to action of the project panel: full width, above the lists.
@@ -424,9 +433,15 @@ export const orderButton = style([
 
 export const secondaryButton = style({
   ...baseButton,
-  backgroundColor: vars.color.surface,
+  minHeight: "32px",
+  padding: `0 ${vars.spacing.md}`,
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
-  border: `1px solid ${vars.color.border}`,
+  selectors: {
+    "&:hover": {
+      backgroundColor: vars.color.hover,
+    },
+  },
 });
 
 export const exportSplitButton = style({
@@ -440,7 +455,7 @@ export const exportSplitMain = style({
   padding: `0 ${vars.spacing.sm}`,
   borderRadius: "8px",
   backgroundColor: vars.color.accent,
-  color: "#0b1426",
+  color: vars.color.onAccent,
   fontSize: "13px",
   borderTopRightRadius: 0,
   borderBottomRightRadius: 0,
@@ -457,7 +472,7 @@ export const exportSplitToggle = style({
   height: "32px",
   borderRadius: "8px",
   backgroundColor: vars.color.accent,
-  color: "#0b1426",
+  color: vars.color.onAccent,
   borderTopLeftRadius: 0,
   borderBottomLeftRadius: 0,
   borderLeft: "1px solid rgba(15, 23, 42, 0.4)",
@@ -472,11 +487,12 @@ export const exportMenu = style({
   top: "100%",
   right: 0,
   marginTop: 4,
-  minWidth: "200px",
-  backgroundColor: vars.color.surface,
-  borderRadius: "8px",
+  minWidth: "220px",
+  padding: "4px",
+  backgroundColor: vars.color.field,
+  borderRadius: "10px",
   border: `1px solid ${vars.color.border}`,
-  boxShadow: "0 16px 40px rgba(15, 23, 42, 0.65)",
+  boxShadow: "0 16px 40px rgba(2, 6, 23, 0.6)",
   zIndex: 20,
   overflow: "hidden",
   display: "flex",
@@ -487,22 +503,25 @@ export const exportMenuItem = style({
   ...baseButton,
   justifyContent: "flex-start",
   gap: vars.spacing.sm,
-  borderRadius: 0,
+  minHeight: "32px",
+  borderRadius: "6px",
   width: "100%",
+  fontSize: "13px",
+  fontWeight: 500,
   textAlign: "left",
   backgroundColor: "transparent",
   color: vars.color.textPrimary,
   selectors: {
     "&:hover": {
-      backgroundColor: "#101c33",
+      backgroundColor: vars.color.hover,
     },
   },
 });
 
 // The terms of use, under the formats: exports are for personal use.
 export const exportMenuNotice = style({
-  margin: 0,
-  padding: `${vars.spacing.sm} ${vars.spacing.sm}`,
+  margin: `${vars.spacing.xs} 0 0`,
+  padding: vars.spacing.sm,
   borderTop: `1px solid ${vars.color.border}`,
   maxWidth: "240px",
   fontSize: "12px",
@@ -560,10 +579,6 @@ export const canvasColumn = style({
   alignItems: "center",
   gap: vars.spacing.sm,
   overflow: "auto",
-  padding: vars.spacing.sm,
-  backgroundColor: "#0b1426",
-  border: `1px solid ${vars.color.border}`,
-  borderRadius: "10px",
 });
 
 export const canvasToolbar = style({
@@ -573,6 +588,8 @@ export const canvasToolbar = style({
   flexWrap: "wrap",
   gap: vars.spacing.sm,
   width: "100%",
+  // Room for the focus ring of its buttons, which the scrolling column would cut.
+  padding: "4px",
 });
 
 // Undo, redo and the view, next to the view switch: touch screens have no shortcut for them.
@@ -594,18 +611,18 @@ export const keyboardOnly = style({
 
 export const viewModeSwitch = style({
   display: "inline-flex",
-  padding: "2px",
+  padding: "3px",
   gap: "2px",
   borderRadius: "8px",
-  border: `1px solid ${vars.color.border}`,
-  backgroundColor: vars.color.surface,
+  backgroundColor: vars.color.field,
 });
 
 export const viewModeButton = style({
   ...baseButton,
   width: "32px",
-  height: "28px",
+  height: "26px",
   padding: 0,
+  borderRadius: "6px",
   backgroundColor: "transparent",
   color: vars.color.textSecondary,
   selectors: {
@@ -613,8 +630,8 @@ export const viewModeButton = style({
       color: vars.color.textPrimary,
     },
     '&[aria-pressed="true"]': {
-      backgroundColor: vars.color.accent,
-      color: "#0b1426",
+      backgroundColor: vars.color.selected,
+      color: vars.color.textPrimary,
     },
   },
 });
@@ -655,9 +672,8 @@ export const viewportPane = style({
   position: "relative",
   minWidth: 0,
   minHeight: 0,
-  borderRadius: "20px",
+  borderRadius: "12px",
   border: `1px solid ${vars.color.border}`,
-  boxShadow: "0 25px 60px rgba(2, 6, 23, 0.55)",
   overflow: "hidden",
 });
 
@@ -667,7 +683,7 @@ export const viewportFallback = style({
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  backgroundColor: "#050c1b",
+  backgroundColor: vars.color.background,
   color: vars.color.textSecondary,
   fontSize: "14px",
 });
@@ -684,8 +700,7 @@ export const shortcuts = style({
 export const key = style({
   padding: "4px 6px",
   borderRadius: "6px",
-  border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0d1425",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   fontWeight: 600,
 });
@@ -753,7 +768,7 @@ export const hint = style({
 export const modalBackdrop = style({
   position: "fixed",
   inset: 0,
-  backgroundColor: "rgba(15, 23, 42, 0.88)",
+  backgroundColor: "rgba(2, 6, 23, 0.75)",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
@@ -824,10 +839,9 @@ export const changelogList = style({
 });
 
 export const changelogEntry = style({
-  border: `1px solid ${vars.color.border}`,
   borderRadius: "8px",
-  padding: vars.spacing.sm,
-  backgroundColor: "#050c1b",
+  padding: vars.spacing.md,
+  backgroundColor: vars.color.field,
   display: "flex",
   flexDirection: "column",
   gap: vars.spacing.xs,
@@ -878,8 +892,7 @@ export const tabList = style({
   gap: "2px",
   padding: "3px",
   borderRadius: "8px",
-  backgroundColor: "#0b1426",
-  border: `1px solid ${vars.color.border}`,
+  backgroundColor: vars.color.field,
 });
 
 // Tabs show their icon, and name themselves in a tooltip.
@@ -889,7 +902,7 @@ const tabBase = style({
   alignItems: "center",
   justifyContent: "center",
   gap: "6px",
-  height: "32px",
+  height: "28px",
   padding: `0 ${vars.spacing.xs}`,
   border: "none",
   borderRadius: "6px",
@@ -915,9 +928,8 @@ export const tab = styleVariants({
   active: [
     tabBase,
     {
-      backgroundColor: vars.color.surface,
+      backgroundColor: vars.color.selected,
       color: vars.color.textPrimary,
-      boxShadow: `inset 0 -2px 0 ${vars.color.accent}`,
     },
   ],
 });
@@ -926,7 +938,7 @@ export const tabCount = style({
   minWidth: "18px",
   padding: "0 5px",
   borderRadius: "999px",
-  backgroundColor: "#16233d",
+  backgroundColor: vars.color.hover,
   color: vars.color.textSecondary,
   fontSize: "11px",
   lineHeight: "18px",
@@ -938,5 +950,5 @@ export const tabPanel = style({
   flexDirection: "column",
   gap: vars.spacing.sm,
   minWidth: 0,
-  paddingTop: vars.spacing.xs,
+  paddingTop: vars.spacing.sm,
 });

@@ -6,11 +6,6 @@ export const root = style({
   display: "flex",
   flexDirection: "column",
   gap: vars.spacing.md,
-  padding: `${vars.spacing.md}`,
-  border: `1px solid ${vars.color.border}`,
-  borderRadius: "12px",
-  backgroundColor: vars.color.surface,
-  boxShadow: "0 12px 30px rgba(2, 6, 23, 0.35)",
 });
 
 export const header = style({
@@ -21,18 +16,17 @@ export const header = style({
 });
 
 export const title = style({
-  fontSize: "clamp(11px, 2.5vw, 14px)",
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
-  color: vars.color.textSecondary,
+  fontSize: "14px",
+  fontWeight: 600,
+  color: vars.color.textPrimary,
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
 });
 
 export const subtitle = style({
-  fontSize: "13px",
-  color: vars.color.textPrimary,
+  fontSize: "12px",
+  color: vars.color.textSecondary,
 });
 
 export const list = style({
@@ -57,33 +51,35 @@ export const card = style({
   textAlign: "center",
   cursor: "pointer",
   color: vars.color.textPrimary,
-  transition: "color 120ms ease",
   selectors: {
     "&:hover": {
-      color: vars.color.accent,
+      backgroundColor: vars.color.hover,
     },
   },
 });
 
-// The element being placed stands out: its label and its frame turn to the accent color.
+// The element being placed stands out: it turns to the accent color.
 export const cardActive = style([
   card,
   {
     color: vars.color.accent,
-    borderColor: vars.color.accent,
-    backgroundColor: "rgba(56, 189, 248, 0.08)",
+    backgroundColor: vars.color.accentSoft,
+    selectors: {
+      "&:hover": {
+        backgroundColor: vars.color.accentSoft,
+      },
+    },
   },
 ]);
 
 export const icon = style({
   width: "42px",
   height: "42px",
-  borderRadius: "12px",
-  border: `1px solid ${vars.color.border}`,
+  borderRadius: "10px",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  backgroundColor: "#050c1b",
+  backgroundColor: vars.color.field,
 });
 
 export const cardContent = style({
@@ -96,7 +92,7 @@ export const cardContent = style({
 });
 
 export const cardTitle = style({
-  fontWeight: 600,
+  fontWeight: 500,
   fontSize: "11px",
   whiteSpace: "nowrap",
   overflow: "hidden",

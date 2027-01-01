@@ -39,7 +39,7 @@ const rowBase = style({
   border: "1px solid transparent",
   selectors: {
     "&:hover": {
-      backgroundColor: "#101c33",
+      backgroundColor: vars.color.hover,
     },
   },
 });
@@ -49,11 +49,10 @@ export const row = styleVariants({
   selected: [
     rowBase,
     {
-      backgroundColor: "#0f2238",
-      borderColor: vars.color.accent,
+      backgroundColor: vars.color.accentSoft,
       selectors: {
         "&:hover": {
-          backgroundColor: "#0f2238",
+          backgroundColor: vars.color.accentSoft,
         },
       },
     },
@@ -89,8 +88,7 @@ export const icon = style({
   alignItems: "center",
   justifyContent: "center",
   borderRadius: "6px",
-  border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#050c1b",
+  backgroundColor: vars.color.field,
 });
 
 export const text = styleVariants({
@@ -109,7 +107,7 @@ export const text = styleVariants({
 
 export const name = style({
   fontSize: "13px",
-  fontWeight: 600,
+  fontWeight: 500,
   overflow: "hidden",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
@@ -129,7 +127,7 @@ export const renameInput = style({
   margin: `0 ${vars.spacing.xs}`,
   borderRadius: "6px",
   border: `1px solid ${vars.color.accent}`,
-  backgroundColor: "#0b1426",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   padding: `${vars.spacing.xs} ${vars.spacing.sm}`,
   fontSize: "13px",
@@ -156,7 +154,7 @@ const actionButtonBase = style({
   cursor: "pointer",
   selectors: {
     "&:hover": {
-      backgroundColor: "#16233d",
+      backgroundColor: vars.color.hover,
       color: vars.color.textPrimary,
     },
     "&:focus-visible": {

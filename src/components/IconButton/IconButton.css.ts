@@ -14,7 +14,6 @@ const base = style({
   padding: 0,
   borderRadius: "8px",
   cursor: "pointer",
-  transition: "background-color 120ms ease, border-color 120ms ease, color 120ms ease",
   selectors: {
     "&:disabled": {
       opacity: 0.4,
@@ -26,8 +25,7 @@ const base = style({
     },
     // Toggles: the option they switch is on.
     '&[aria-pressed="true"]': {
-      borderColor: vars.color.accent,
-      backgroundColor: "rgba(56, 189, 248, 0.16)",
+      backgroundColor: vars.color.accentSoft,
       color: vars.color.accent,
     },
   },
@@ -37,12 +35,12 @@ export const button = styleVariants({
   outline: [
     base,
     {
-      border: `1px solid ${vars.color.border}`,
-      backgroundColor: "#0b1426",
+      border: "1px solid transparent",
+      backgroundColor: vars.color.field,
       color: vars.color.textPrimary,
       selectors: {
-        "&:hover:not(:disabled)": {
-          borderColor: vars.color.accent,
+        '&:hover:not(:disabled):not([aria-pressed="true"])': {
+          backgroundColor: vars.color.hover,
         },
       },
     },
@@ -54,8 +52,8 @@ export const button = styleVariants({
       backgroundColor: "transparent",
       color: vars.color.textSecondary,
       selectors: {
-        "&:hover:not(:disabled)": {
-          backgroundColor: vars.color.border,
+        '&:hover:not(:disabled):not([aria-pressed="true"])': {
+          backgroundColor: vars.color.hover,
           color: vars.color.textPrimary,
         },
       },
@@ -66,9 +64,9 @@ export const button = styleVariants({
     {
       border: `1px solid ${vars.color.accent}`,
       backgroundColor: vars.color.accent,
-      color: "#0b1426",
+      color: vars.color.onAccent,
       selectors: {
-        "&:hover:not(:disabled)": {
+        '&:hover:not(:disabled):not([aria-pressed="true"])': {
           filter: "brightness(1.08)",
         },
       },
@@ -77,12 +75,11 @@ export const button = styleVariants({
   danger: [
     base,
     {
-      border: `1px solid ${vars.color.border}`,
-      backgroundColor: "#0b1426",
+      border: "1px solid transparent",
+      backgroundColor: vars.color.field,
       color: DANGER_COLOR,
       selectors: {
-        "&:hover:not(:disabled)": {
-          borderColor: DANGER_COLOR,
+        '&:hover:not(:disabled):not([aria-pressed="true"])': {
           backgroundColor: "rgba(248, 113, 113, 0.12)",
         },
       },

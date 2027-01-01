@@ -6,10 +6,6 @@ export const root = style({
   display: "flex",
   flexDirection: "column",
   gap: vars.spacing.sm,
-  padding: vars.spacing.md,
-  borderRadius: "12px",
-  border: `1px solid ${vars.color.border}`,
-  backgroundColor: vars.color.surface,
 });
 
 export const header = style({
@@ -20,9 +16,8 @@ export const header = style({
 
 export const title = style({
   fontSize: "14px",
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
-  color: vars.color.textSecondary,
+  fontWeight: 600,
+  color: vars.color.textPrimary,
 });
 
 export const actions = style({
@@ -66,8 +61,6 @@ export const fieldWide = style([field, { gridColumn: "span 2" }]);
 export const label = style({
   fontSize: "12px",
   color: vars.color.textSecondary,
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
 });
 
 export const input = style({
@@ -76,7 +69,7 @@ export const input = style({
   padding: `0 ${vars.spacing.sm}`,
   borderRadius: "8px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1220",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   fontSize: "14px",
   outline: "none",
@@ -163,8 +156,8 @@ const buttonBase = {
 
 export const secondaryButton = style({
   ...buttonBase,
-  border: `1px solid ${vars.color.border}`,
-  backgroundColor: "transparent",
+  border: "none",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   whiteSpace: "nowrap",
 });
@@ -174,5 +167,5 @@ export const applyButton = style({
   minWidth: "64px",
   border: `1px solid ${vars.color.accent}`,
   backgroundColor: vars.color.accent,
-  color: "#0b1426",
+  color: vars.color.onAccent,
 });

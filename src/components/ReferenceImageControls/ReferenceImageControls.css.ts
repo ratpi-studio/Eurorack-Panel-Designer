@@ -16,10 +16,9 @@ export const header = style({
 });
 
 export const title = style({
-  fontSize: "13px",
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
-  color: vars.color.textSecondary,
+  fontSize: "14px",
+  fontWeight: 600,
+  color: vars.color.textPrimary,
 });
 
 export const actions = style({
@@ -42,8 +41,6 @@ export const field = style({
 export const label = style({
   fontSize: "12px",
   color: vars.color.textSecondary,
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
 });
 
 export const input = style({
@@ -52,7 +49,7 @@ export const input = style({
   padding: `0 ${vars.spacing.sm}`,
   borderRadius: "8px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1220",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   fontSize: "14px",
   outline: "none",

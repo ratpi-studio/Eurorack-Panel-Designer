@@ -57,9 +57,7 @@ export const status = style({
 });
 
 export const label = style({
-  fontSize: "11px",
-  letterSpacing: "0.06em",
-  textTransform: "uppercase",
+  fontSize: "12px",
   color: vars.color.textSecondary,
 });
 
@@ -76,7 +74,7 @@ export const codeBlock = style({
   padding: vars.spacing.md,
   borderRadius: "12px",
   border: `1px solid ${vars.color.accent}`,
-  backgroundColor: "#0b1220",
+  backgroundColor: vars.color.field,
 });
 
 export const codeRow = style({

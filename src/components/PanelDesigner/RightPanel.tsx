@@ -480,7 +480,7 @@ function PropertiesTab({
   }
 
   return (
-    <div className={styles.sectionStack}>
+    <div className={styles.sections}>
       {selectedElementCount > 0 ? (
         <SelectionTools
           {...selectionTools}

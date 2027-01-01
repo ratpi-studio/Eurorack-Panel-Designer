@@ -6,11 +6,6 @@ export const root = style({
   display: "flex",
   flexDirection: "column",
   gap: vars.spacing.sm,
-  padding: vars.spacing.md,
-  border: `1px solid ${vars.color.border}`,
-  borderRadius: "12px",
-  backgroundColor: vars.color.surface,
-  boxShadow: "0 12px 30px rgba(2, 6, 23, 0.35)",
 });
 
 export const toolbar = style({
@@ -36,8 +31,6 @@ export const sliderField = style({
 export const label = style({
   fontSize: "12px",
   color: vars.color.textSecondary,
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
 });
 
 export const input = style({
@@ -46,7 +39,7 @@ export const input = style({
   padding: `0 ${vars.spacing.sm}`,
   borderRadius: "8px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1220",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   fontSize: "14px",
   outline: "none",
@@ -76,7 +69,7 @@ export const colorInput = style({
   flex: "0 0 auto",
   borderRadius: "8px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1220",
+  backgroundColor: vars.color.field,
   cursor: "pointer",
   padding: "3px",
   outline: "none",
@@ -111,7 +104,7 @@ export const colorValue = style({
   padding: `0 ${vars.spacing.sm}`,
   borderRadius: "8px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1220",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   fontFamily: vars.font.mono,
   fontSize: "13px",

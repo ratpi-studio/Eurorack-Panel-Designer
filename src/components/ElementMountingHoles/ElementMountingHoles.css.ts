@@ -3,9 +3,6 @@ import { style } from "@vanilla-extract/css";
 import { vars } from "@styles/theme.css";
 
 export const root = style({
-  marginTop: vars.spacing.md,
-  paddingTop: vars.spacing.md,
-  borderTop: `1px solid ${vars.color.border}`,
   display: "flex",
   flexDirection: "column",
   gap: vars.spacing.sm,
@@ -46,16 +43,18 @@ export const field = style({
 });
 
 export const fieldLabel = style({
-  fontSize: "13px",
+  fontSize: "12px",
   color: vars.color.textSecondary,
 });
 
 export const numberInput = style({
-  borderRadius: "6px",
+  height: "36px",
+  borderRadius: "8px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1426",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
-  padding: `${vars.spacing.xs} ${vars.spacing.sm}`,
+  fontSize: "14px",
+  padding: `0 ${vars.spacing.sm}`,
 });
 
 export const slider = style({

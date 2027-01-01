@@ -17,7 +17,7 @@ export const header = style({
 
 export const title = style({
   fontWeight: 600,
-  fontSize: "16px",
+  fontSize: "14px",
 });
 
 export const description = style({
@@ -37,17 +37,19 @@ export const field = style({
 });
 
 export const label = style({
-  fontSize: "13px",
+  fontSize: "12px",
   color: vars.color.textSecondary,
 });
 
 export const numberInput = style({
   width: "100%",
-  borderRadius: "6px",
+  height: "36px",
+  borderRadius: "8px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1426",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
-  padding: `${vars.spacing.xs} ${vars.spacing.sm}`,
+  fontSize: "14px",
+  padding: `0 ${vars.spacing.sm}`,
 });
 
 export const shapeGroup = style({

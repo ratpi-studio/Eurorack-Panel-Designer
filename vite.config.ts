@@ -52,7 +52,8 @@ function parseChangelogMarkdown(markdown: string): ChangelogEntry[] {
 
     const bulletMatch = line.match(/^\s*-\s+(.*)$/);
     if (bulletMatch) {
-      const text = bulletMatch[1].trim();
+      // The editor shows plain text: leave the bold and code marks out.
+      const text = bulletMatch[1].replace(/\*\*|`/g, "").trim();
       if (text) {
         currentEntry.highlights.push(text);
       }

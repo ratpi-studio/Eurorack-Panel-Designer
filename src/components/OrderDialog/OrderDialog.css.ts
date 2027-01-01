@@ -77,7 +77,7 @@ const swatchOptionBase = style({
   padding: `${vars.spacing.xs} ${vars.spacing.md} ${vars.spacing.xs} ${vars.spacing.sm}`,
   borderRadius: "999px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1426",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   fontSize: "13px",
   cursor: "pointer",
@@ -95,7 +95,7 @@ export const swatchOption = styleVariants({
     swatchOptionBase,
     {
       borderColor: vars.color.accent,
-      backgroundColor: "#0f2238",
+      backgroundColor: vars.color.accentSoft,
     },
   ],
 });
@@ -125,7 +125,7 @@ export const summary = style({
   padding: vars.spacing.md,
   borderRadius: "8px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1426",
+  backgroundColor: vars.color.field,
 });
 
 export const summaryItem = style({

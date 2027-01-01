@@ -17,7 +17,7 @@ export const bubble = style({
   padding: `${vars.spacing.xs} ${vars.spacing.sm}`,
   borderRadius: "6px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1220",
+  backgroundColor: vars.color.field,
   boxShadow: "0 8px 20px rgba(2, 6, 23, 0.5)",
   color: vars.color.textPrimary,
   fontSize: "12px",

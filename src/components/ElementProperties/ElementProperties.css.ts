@@ -6,11 +6,6 @@ export const root = style({
   display: "flex",
   flexDirection: "column",
   gap: vars.spacing.md,
-  padding: vars.spacing.md,
-  borderRadius: "12px",
-  border: `1px solid ${vars.color.border}`,
-  backgroundColor: vars.color.surface,
-  boxShadow: "0 12px 30px rgba(2, 6, 23, 0.35)",
 });
 
 export const header = style({
@@ -43,14 +38,13 @@ export const importButton = style({
 
 export const title = style({
   fontSize: "14px",
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
-  color: vars.color.textSecondary,
+  fontWeight: 600,
+  color: vars.color.textPrimary,
 });
 
 export const subtitle = style({
-  fontSize: "13px",
-  color: vars.color.textPrimary,
+  fontSize: "12px",
+  color: vars.color.textSecondary,
 });
 
 export const grid = style({
@@ -75,8 +69,6 @@ export const fieldWide = style([
 export const label = style({
   fontSize: "12px",
   color: vars.color.textSecondary,
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
 });
 
 export const input = style({
@@ -85,7 +77,7 @@ export const input = style({
   padding: `0 ${vars.spacing.sm}`,
   borderRadius: "8px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1220",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   fontSize: "14px",
   outline: "none",
@@ -165,11 +157,9 @@ export const sectionHeader = style({
 });
 
 export const sectionTitle = style({
-  fontSize: "12px",
+  fontSize: "13px",
   fontWeight: 600,
   color: vars.color.textPrimary,
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
 });
 
 export const warnings = style({
@@ -200,9 +190,8 @@ export const warningIcon = style({
 });
 
 export const empty = style({
-  padding: vars.spacing.md,
-  borderRadius: "12px",
-  border: `1px dashed ${vars.color.border}`,
+  padding: `${vars.spacing.lg} ${vars.spacing.md}`,
+  fontSize: "13px",
   color: vars.color.textSecondary,
   textAlign: "center",
 });

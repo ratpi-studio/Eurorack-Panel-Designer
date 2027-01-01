@@ -70,7 +70,7 @@ export function fitLines(
 /** A faint dot grid behind everything, like the site's own card. */
 function drawDotGrid(context: CanvasRenderingContext2D): void {
   const step = 18;
-  context.fillStyle = themeValues.color.surface;
+  context.fillStyle = themeValues.color.field;
   for (let y = step; y < SHARE_CARD_HEIGHT; y += step) {
     for (let x = step; x < SHARE_CARD_WIDTH; x += step) {
       context.fillRect(x - 1, y - 1, 2, 2);

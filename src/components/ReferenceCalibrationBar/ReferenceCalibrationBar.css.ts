@@ -16,7 +16,7 @@ export const root = style({
   padding: `${vars.spacing.sm} ${vars.spacing.sm} ${vars.spacing.sm} ${vars.spacing.md}`,
   borderRadius: "12px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "rgba(15, 23, 42, 0.92)",
+  backgroundColor: "rgba(11, 18, 33, 0.94)",
   boxShadow: "0 12px 30px rgba(2, 6, 23, 0.5)",
   color: vars.color.textPrimary,
 });
@@ -36,10 +36,9 @@ export const body = style({
 });
 
 export const title = style({
-  fontSize: "12px",
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
-  color: vars.color.textSecondary,
+  fontSize: "13px",
+  fontWeight: 600,
+  color: vars.color.textPrimary,
 });
 
 export const hint = style({
@@ -67,8 +66,6 @@ export const field = style({
 export const label = style({
   fontSize: "11px",
   color: vars.color.textSecondary,
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
 });
 
 export const input = style({
@@ -77,7 +74,7 @@ export const input = style({
   padding: `0 ${vars.spacing.sm}`,
   borderRadius: "8px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1220",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   fontSize: "14px",
   outline: "none",
@@ -98,7 +95,7 @@ export const applyButton = style({
   borderRadius: "8px",
   border: `1px solid ${vars.color.accent}`,
   backgroundColor: vars.color.accent,
-  color: "#0b1426",
+  color: vars.color.onAccent,
   fontSize: "13px",
   fontWeight: 600,
   cursor: "pointer",

@@ -35,11 +35,9 @@ export const hud = style({
   padding: `${vars.spacing.xs} ${vars.spacing.sm}`,
   borderRadius: "999px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "rgba(15, 23, 42, 0.85)",
+  backgroundColor: "rgba(11, 18, 33, 0.85)",
   color: vars.color.textSecondary,
   fontSize: "12px",
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
   pointerEvents: "none",
   userSelect: "none",
 });

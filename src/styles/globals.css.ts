@@ -7,6 +7,17 @@ globalStyle("*", {
   boxSizing: "border-box",
 });
 
+// Checkboxes, lists, sliders and scrollbars drawn by the browser follow the theme.
+globalStyle(":root", {
+  colorScheme: "dark",
+  accentColor: vars.color.accent,
+  scrollbarColor: `${vars.color.selected} transparent`,
+});
+
+globalStyle("*", {
+  scrollbarWidth: "thin",
+});
+
 globalStyle("html, body, #root", {
   margin: 0,
   padding: 0,
@@ -19,6 +30,10 @@ globalStyle("html, body, #root", {
 // Browsers set form controls in a font of their own.
 globalStyle("button, input, select, textarea", {
   fontFamily: "inherit",
+});
+
+globalStyle("button, a, input, select", {
+  transition: "background-color 120ms ease, border-color 120ms ease, color 120ms ease",
 });
 
 globalStyle("body", {

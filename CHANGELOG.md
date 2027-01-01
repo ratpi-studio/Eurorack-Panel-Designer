@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.21.1 - 2027-01-01
+
+- A lighter look for the editor: fewer frames and shadows, one set of dark tones, softer highlights on what is selected, and labels in sentence case.
+- The changelog in the editor no longer shows the marks of its bold words.
+
 ## 0.21.0 - 2026-12-31
 
 - New **Slider** element, for slide pots and slide switches: a slot for the lever and the two screw holes past its ends, which move and turn together. The Part menu has slide pots of 20, 30, 45 and 60 mm of travel (Bourns PTL and PTA, Alpha) and SPDT and DPDT slide switches (E-Switch 500, the size of the Salecom TS-13 and TS-11). The canvas outlines what the cap covers over its travel, in red where it runs into another component. Turn the screw holes off for sliders held by their circuit board.

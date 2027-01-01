@@ -11,7 +11,7 @@ export const root = style({
 export const dropZone = style({
   border: `1px dashed ${vars.color.border}`,
   borderRadius: "8px",
-  backgroundColor: "#050c1b",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   minHeight: "112px",
   display: "flex",
@@ -26,7 +26,7 @@ export const dropZone = style({
   selectors: {
     "&:hover": {
       borderColor: vars.color.accent,
-      backgroundColor: "#0b1426",
+      backgroundColor: vars.color.hover,
     },
   },
 });
@@ -35,7 +35,7 @@ export const dropZoneActive = style([
   dropZone,
   {
     borderColor: vars.color.accent,
-    backgroundColor: "#0b1426",
+    backgroundColor: vars.color.accentSoft,
   },
 ]);
 
@@ -54,7 +54,7 @@ export const library = style({
 export const libraryButton = style({
   border: `1px solid ${vars.color.border}`,
   borderRadius: "8px",
-  backgroundColor: "#050c1b",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   padding: vars.spacing.sm,
   cursor: "pointer",

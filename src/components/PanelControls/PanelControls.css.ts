@@ -7,11 +7,6 @@ export const root = style({
   flexDirection: "column",
   gap: vars.spacing.md,
   width: "100%",
-  padding: `${vars.spacing.sm} ${vars.spacing.md}`,
-  borderRadius: "12px",
-  border: `1px solid ${vars.color.border}`,
-  backgroundColor: vars.color.surface,
-  boxShadow: "0 12px 30px rgba(2, 6, 23, 0.35)",
 });
 
 export const formatSection = style({
@@ -48,10 +43,9 @@ export const segmented = style({
   gridAutoFlow: "column",
   gridAutoColumns: "minmax(0, 1fr)",
   gap: "2px",
-  padding: "2px",
+  padding: "3px",
   borderRadius: "8px",
-  border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1220",
+  backgroundColor: vars.color.field,
 });
 
 export const segment = style({
@@ -87,8 +81,8 @@ export const segmentLabel = style({
       color: vars.color.textPrimary,
     },
     [`${segmentInput}:checked + &`]: {
-      backgroundColor: vars.color.accent,
-      color: "#0b1426",
+      backgroundColor: vars.color.selected,
+      color: vars.color.textPrimary,
     },
     [`${segmentInput}:focus-visible + &`]: {
       outline: `2px solid ${vars.color.accent}`,
@@ -118,8 +112,6 @@ export const field = style({
 
 export const label = style({
   fontSize: "12px",
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
   color: vars.color.textSecondary,
 });
 
@@ -129,7 +121,7 @@ export const input = style({
   padding: `0 ${vars.spacing.sm}`,
   borderRadius: "8px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "#0b1220",
+  backgroundColor: vars.color.field,
   color: vars.color.textPrimary,
   fontSize: "14px",
   outline: "none",

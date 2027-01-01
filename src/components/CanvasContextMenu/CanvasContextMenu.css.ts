@@ -9,7 +9,7 @@ export const menu = style({
   padding: "4px",
   borderRadius: "10px",
   border: `1px solid ${vars.color.border}`,
-  backgroundColor: "rgba(15, 23, 42, 0.98)",
+  backgroundColor: vars.color.field,
   boxShadow: "0 16px 40px rgba(2, 6, 23, 0.6)",
   display: "flex",
   flexDirection: "column",
@@ -32,7 +32,7 @@ export const item = style({
   outline: "none",
   selectors: {
     "&:hover:not(:disabled), &:focus-visible": {
-      backgroundColor: "rgba(56, 189, 248, 0.15)",
+      backgroundColor: vars.color.hover,
     },
     "&:disabled": {
       opacity: 0.4,
