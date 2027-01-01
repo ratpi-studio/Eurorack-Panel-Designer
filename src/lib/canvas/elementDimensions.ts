@@ -35,6 +35,7 @@ export function getElementDimensions(element: PanelElement): ElementDimensions |
         widthMm: element.properties.widthMm,
         heightMm: element.properties.heightMm,
       };
+    case PanelElementType.Slider:
     case PanelElementType.Rectangle:
     case PanelElementType.Oval:
     case PanelElementType.Slot:
@@ -82,6 +83,7 @@ export function getInlineLabelPlacement(
         ? { offsetMm: CENTERED, vertical: false }
         : null;
     case PanelElementType.Switch:
+    case PanelElementType.Slider:
     case PanelElementType.Rectangle: {
       if (isCircularElementProperties(element.properties)) {
         return fitsInCircle(element.properties.diameterMm / 2, halfTextMm)

@@ -1,6 +1,13 @@
 import { getStorage } from "./storage";
 
-export type ExportFormat = "svg" | "png" | "stl" | "kicadSvg" | "kicadPcb";
+export type ExportFormat =
+  | "svg"
+  | "png"
+  | "stl"
+  | "dxf"
+  | "kicadSvg"
+  | "kicadPcb"
+  | "drillingTable";
 
 /** What the render area shows: the 2D editor, the live 3D view, or both side by side. */
 export type ViewMode = "2d" | "3d" | "split";
@@ -10,7 +17,15 @@ export type RightPanelTab = "display" | "properties" | "components";
 
 const PREFERENCES_STORAGE_KEY = "eurorack-panel-preferences";
 
-const EXPORT_FORMATS: readonly ExportFormat[] = ["svg", "png", "stl", "kicadSvg", "kicadPcb"];
+const EXPORT_FORMATS: readonly ExportFormat[] = [
+  "svg",
+  "png",
+  "stl",
+  "dxf",
+  "kicadSvg",
+  "kicadPcb",
+  "drillingTable",
+];
 const VIEW_MODES: readonly ViewMode[] = ["2d", "3d", "split"];
 const RIGHT_PANEL_TABS: readonly RightPanelTab[] = ["display", "properties", "components"];
 

@@ -18,8 +18,8 @@ const spacingScale = {
 } as const;
 
 const fontStacks = {
-  body: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-  mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+  body: 'Geist, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  mono: '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
 } as const;
 
 export const vars = createGlobalTheme(":root", {

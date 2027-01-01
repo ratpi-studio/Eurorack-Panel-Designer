@@ -1,6 +1,7 @@
 import { globalStyle } from "@vanilla-extract/css";
 
 import { vars } from "./theme.css";
+import "./uiFonts.css";
 
 globalStyle("*", {
   boxSizing: "border-box",
@@ -13,6 +14,11 @@ globalStyle("html, body, #root", {
   fontFamily: vars.font.body,
   backgroundColor: vars.color.background,
   color: vars.color.textPrimary,
+});
+
+// Browsers set form controls in a font of their own.
+globalStyle("button, input, select, textarea", {
+  fontFamily: "inherit",
 });
 
 globalStyle("body", {

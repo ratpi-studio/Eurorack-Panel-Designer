@@ -1,4 +1,12 @@
 import {
+  AlignCenterHorizontal,
+  AlignCenterVertical,
+  AlignEndHorizontal,
+  AlignEndVertical,
+  AlignHorizontalDistributeCenter,
+  AlignStartHorizontal,
+  AlignStartVertical,
+  AlignVerticalDistributeCenter,
   ClipboardPaste,
   Copy,
   CopyPlus,
@@ -6,11 +14,17 @@ import {
   Grid3x3,
   Orbit,
   Scissors,
+  type LucideIcon,
 } from "lucide-react";
 import React from "react";
 
 import { IconButton } from "@components/IconButton/IconButton";
 import { useI18n } from "@i18n/I18nContext";
+import {
+  MIN_DISTRIBUTE_COUNT,
+  type DistributionAxis,
+  type ElementAlignment,
+} from "@lib/elementAlignment";
 import { MAX_ARRAY_COPIES, MAX_ARRAY_SIDE, MAX_CIRCULAR_COUNT } from "@lib/elementTransforms";
 import type { Vector2 } from "@lib/panelTypes";
 import { getPatternCopyCount, type PatternTool, type PatternToolKind } from "@lib/patternTool";
@@ -23,8 +37,34 @@ export const PATTERN_TOOL_ICONS = {
   circular: Orbit,
 } as const;
 
+// Lucide names these after the line the elements stand on: a vertical one lines up their sides.
+const ALIGNMENT_ICONS: Record<ElementAlignment, LucideIcon> = {
+  left: AlignStartVertical,
+  centerX: AlignCenterVertical,
+  right: AlignEndVertical,
+  top: AlignStartHorizontal,
+  centerY: AlignCenterHorizontal,
+  bottom: AlignEndHorizontal,
+};
+const PANEL_ALIGNMENTS = ["centerX", "centerY"] as const;
+// One row per direction the elements move in.
+const AXES = ["horizontal", "vertical"] as const;
+const AXIS_ALIGNMENTS: Record<DistributionAxis, readonly ElementAlignment[]> = {
+  horizontal: ["left", "centerX", "right"],
+  vertical: ["top", "centerY", "bottom"],
+};
+const DISTRIBUTION_ICONS: Record<DistributionAxis, LucideIcon> = {
+  horizontal: AlignHorizontalDistributeCenter,
+  vertical: AlignVerticalDistributeCenter,
+};
+
 export interface SelectionToolsProps {
   selectionCount: number;
+  /** Selected elements that alignment moves: hidden and locked ones stay put. */
+  movableCount: number;
+  /** Lines the selection up; a single element goes to the middle of the panel. */
+  onAlign: (alignment: ElementAlignment) => void;
+  onDistribute: (axis: DistributionAxis) => void;
   canPaste: boolean;
   panelCenter: Vector2;
   /** The running mirror or pattern command, if any. */
@@ -104,6 +144,9 @@ function NumberField({ label, value, onChange, step, min, max, integer, wide }: 
 
 export function SelectionTools({
   selectionCount,
+  movableCount,
+  onAlign,
+  onDistribute,
   canPaste,
   panelCenter,
   tool,
@@ -173,6 +216,46 @@ export function SelectionTools({
           {toolButton("rectangular")}
           {toolButton("circular")}
         </div>
+        {/* A running command previews the selection where it stands: it must not move meanwhile. */}
+        {!tool && movableCount === 1 ? (
+          <div className={styles.actions}>
+            {PANEL_ALIGNMENTS.map((alignment) => (
+              <IconButton
+                key={alignment}
+                label={copy.centerOnPanel[alignment]}
+                icon={ALIGNMENT_ICONS[alignment]}
+                variant="ghost"
+                onClick={() => onAlign(alignment)}
+              />
+            ))}
+          </div>
+        ) : null}
+        {!tool && movableCount > 1
+          ? AXES.map((axis) => (
+              <div key={axis} className={styles.actions}>
+                {AXIS_ALIGNMENTS[axis].map((alignment) => (
+                  <IconButton
+                    key={alignment}
+                    label={copy.align[alignment]}
+                    icon={ALIGNMENT_ICONS[alignment]}
+                    variant="ghost"
+                    onClick={() => onAlign(alignment)}
+                  />
+                ))}
+                {movableCount >= MIN_DISTRIBUTE_COUNT ? (
+                  <>
+                    <span className={styles.separator} aria-hidden="true" />
+                    <IconButton
+                      label={copy.distribute[axis]}
+                      icon={DISTRIBUTION_ICONS[axis]}
+                      variant="ghost"
+                      onClick={() => onDistribute(axis)}
+                    />
+                  </>
+                ) : null}
+              </div>
+            ))
+          : null}
       </div>
 
       {tool ? (

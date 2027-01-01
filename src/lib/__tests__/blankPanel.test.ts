@@ -3,10 +3,12 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   DEFAULT_BLANK_PANEL_HP,
   OPEN_WIDTH_MAX_HP,
+  createBlankFormatModel,
   createBlankPanelModel,
+  openFormatUrl,
   openWidthUrl,
   panelMountingHoles,
-  readOpenWidthParam,
+  readOpenPanel,
 } from "@lib/blankPanel";
 import { DEFAULT_PANEL_FORMAT, THREE_U_HEIGHT_MM } from "@lib/panelFormat";
 import { DEFAULT_MOUNTING_HOLE_CONFIG } from "@lib/panelTypes";
@@ -52,25 +54,68 @@ describe("blank panel", () => {
   });
 });
 
-describe("opening the editor at a width", () => {
+describe("blank 1U and Kosmo panels", () => {
+  it("follows the height, the width and the holes of the format", () => {
+    const intellijel = createBlankFormatModel("1u-intellijel", 8);
+    expect(intellijel.dimensions).toMatchObject({ widthMm: 40.3, heightMm: 39.65 });
+    expect(panelMountingHoles(intellijel)[0].center).toEqual({ x: 7.5, y: 3 });
+
+    const pulpLogic = createBlankFormatModel("1u-pulp-logic", 12);
+    expect(pulpLogic.dimensions).toMatchObject({ widthMm: 60.6, heightMm: 43.18 });
+    expect(panelMountingHoles(pulpLogic)[0].center).toEqual({ x: 5.08, y: 3 });
+
+    const kosmo = createBlankFormatModel("kosmo", 50);
+    expect(kosmo.dimensions).toMatchObject({ widthMm: 50, heightMm: 200 });
+    expect(panelMountingHoles(kosmo).map((hole) => [hole.center.x, hole.center.y])).toEqual([
+      [3, 3],
+      [3, 197],
+      [47, 3],
+      [47, 197],
+    ]);
+  });
+});
+
+describe("opening the editor on a blank panel", () => {
+  const widthHp = (search: string) => readOpenPanel(search)?.dimensions.widthHp;
+
   it("reads a whole width in HP from the query string", () => {
-    expect(readOpenWidthParam("?hp=8")).toBe(8);
-    expect(readOpenWidthParam("?design=7K3Q9XMB&hp=42")).toBe(42);
-    expect(readOpenWidthParam(`?hp=${OPEN_WIDTH_MAX_HP}`)).toBe(OPEN_WIDTH_MAX_HP);
+    expect(widthHp("?hp=8")).toBe(8);
+    expect(widthHp("?design=7K3Q9XMB&hp=42")).toBe(42);
+    expect(widthHp(`?hp=${OPEN_WIDTH_MAX_HP}`)).toBe(OPEN_WIDTH_MAX_HP);
   });
 
-  it("ignores anything that is not a width a panel can have", () => {
-    expect(readOpenWidthParam("")).toBeNull();
-    expect(readOpenWidthParam("?hp=")).toBeNull();
-    expect(readOpenWidthParam("?hp=0")).toBeNull();
-    expect(readOpenWidthParam("?hp=1.5")).toBeNull();
-    expect(readOpenWidthParam("?hp=-4")).toBeNull();
-    expect(readOpenWidthParam("?hp=wide")).toBeNull();
-    expect(readOpenWidthParam(`?hp=${OPEN_WIDTH_MAX_HP + 1}`)).toBeNull();
+  it("ignores anything that is not a panel the editor can make", () => {
+    const ignored = [
+      "",
+      "?hp=",
+      "?hp=0",
+      "?hp=1.5",
+      "?hp=-4",
+      "?hp=wide",
+      `?hp=${OPEN_WIDTH_MAX_HP + 1}`,
+      "?mm=50",
+      "?format=kosmo",
+      "?format=kosmo&hp=8",
+      "?format=kosmo&mm=5000",
+      "?format=toString&hp=8",
+      "?format=5u&hp=8",
+    ];
+    expect(ignored.map(readOpenPanel)).toEqual(ignored.map(() => null));
   });
 
-  it("builds the address its reader understands", () => {
+  it("builds the addresses its reader understands", () => {
     expect(openWidthUrl(8)).toBe("/?hp=8");
-    expect(readOpenWidthParam(openWidthUrl(8).slice(1))).toBe(8);
+    expect(readOpenPanel(openWidthUrl(8).slice(1))).toEqual(createBlankPanelModel(8));
+
+    expect(openFormatUrl("kosmo", 50)).toBe("/?mm=50&format=kosmo");
+    for (const [format, width] of [
+      ["1u-intellijel", 14],
+      ["1u-pulp-logic", 6],
+      ["kosmo", 75],
+    ] as const) {
+      expect(readOpenPanel(openFormatUrl(format, width).slice(1))).toEqual(
+        createBlankFormatModel(format, width),
+      );
+    }
   });
 });

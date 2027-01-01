@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vite-plus/test";
 
-import { OPEN_WIDTH_PARAM } from "@lib/blankPanel";
+import { readOpenPanel } from "@lib/blankPanel";
 
 import { CONTENT_PAGES } from "./pages";
 import {
@@ -19,7 +19,12 @@ import {
 } from "./paths";
 import { renderSite, type PageAssets } from "./render";
 import { SITE_ORIGIN } from "./site";
-import { getPanelTemplate } from "./templates";
+import {
+  getPanelTemplate,
+  INTELLIJEL_TEMPLATES,
+  KOSMO_TEMPLATES,
+  PULP_LOGIC_TEMPLATES,
+} from "./templates";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const publicDir = path.join(rootDir, "public");
@@ -82,13 +87,16 @@ describe("content pages", () => {
       ...CONTENT_PAGES.map((page) => page.path),
       ...files.map((file) => `/${file.fileName}`),
     ]);
-    // The editor starts a blank panel of a given width from "/?hp=<width>".
-    const opensEditor = new RegExp(`^/\\?${OPEN_WIDTH_PARAM}=\\d+$`);
-    const links = [...html.matchAll(/href="(\/[^"]*)"/g)].map((match) => match[1]);
+    // The editor starts a blank panel from "/?hp=<width>", and a format for 1U and Kosmo.
+    const opensEditor = (href: string) =>
+      href.startsWith("/?") && readOpenPanel(href.slice(1)) !== null;
+    const links = [...html.matchAll(/href="(\/[^"]*)"/g)].map((match) =>
+      match[1].replaceAll("&amp;", "&"),
+    );
     const broken = links.filter(
       (href) =>
         !known.has(href) &&
-        !opensEditor.test(href) &&
+        !opensEditor(href) &&
         !href.startsWith("/assets/") &&
         !existsSync(path.join(publicDir, href)),
     );
@@ -195,6 +203,23 @@ describe("panel templates", () => {
       expect(hub).toContain(`href="${templateFiles.stl}" download`);
       expect(hub).toContain(`href="${templateFiles.kicad_pcb}" download`);
       expect(hub).toContain(`href="${editorUrl}"`);
+    }
+  });
+
+  it.each([
+    [PAGE_PATHS.templates1u, [...INTELLIJEL_TEMPLATES, ...PULP_LOGIC_TEMPLATES]],
+    [PAGE_PATHS.templatesKosmo, KOSMO_TEMPLATES],
+  ])("offers every template of its format on %s, linked from the 3U ones", (path, templates) => {
+    const html = pageFiles.find(({ page }) => page.path === path)?.html ?? "";
+    expect(hub).toContain(`href="${path}"`);
+    for (const { files: templateFiles, editorUrl, widthMm, heightMm } of templates) {
+      expect(html).toContain(`href="${templateFiles.svg}" download`);
+      expect(html).toContain(`href="${templateFiles.stl}" download`);
+      expect(html).toContain(`href="${templateFiles.kicad_pcb}" download`);
+      expect(html).toContain(`href="${editorUrl.replaceAll("&", "&amp;")}"`);
+      expect(source(templateFiles.svg)).toContain(
+        `viewBox="0 0 ${Number(widthMm.toFixed(3))} ${heightMm}"`,
+      );
     }
   });
 

@@ -8,6 +8,7 @@ import {
   KnobIcon,
   LedIcon,
   OvalIcon,
+  SliderIcon,
   SlotIcon,
   ToggleSwitchIcon,
 } from "./elementIcons";
@@ -16,6 +17,7 @@ const ELEMENT_TYPE_ICONS: Record<PanelElementType, LucideIcon> = {
   [PanelElementType.Jack]: JackIcon,
   [PanelElementType.Potentiometer]: KnobIcon,
   [PanelElementType.Switch]: ToggleSwitchIcon,
+  [PanelElementType.Slider]: SliderIcon,
   [PanelElementType.Led]: LedIcon,
   [PanelElementType.Label]: Type,
   [PanelElementType.Rectangle]: RectangleVertical,

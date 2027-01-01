@@ -1,7 +1,8 @@
 /**
- * The two type roles of the UI kit, Geist and Geist Mono (SIL OFL 1.1, from Fontsource 5.3.0),
- * cut down to Latin and served from `public/fonts/ui/`. They are the pages' own fonts: panel texts
- * use the fonts of `src/lib/text/textFonts.ts`.
+ * The fonts of the whole site, editor and content pages: Geist and Geist Mono (SIL OFL 1.1, from
+ * Fontsource 5.3.0), cut down to Latin and served from `public/fonts/ui/`. They only set the
+ * interface: panel texts use the fonts of `src/lib/text/textFonts.ts`. `index.html` preloads Geist
+ * by its address.
  */
 
 export interface UiFont {

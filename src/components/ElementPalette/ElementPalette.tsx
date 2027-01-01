@@ -39,6 +39,10 @@ export function ElementPalette({ activeType, onSelect, onOpenSvgArtwork }: Eleme
         ...t.palette.items.switch,
       },
       {
+        type: PanelElementType.Slider,
+        ...t.palette.items.slider,
+      },
+      {
         type: PanelElementType.Led,
         ...t.palette.items.led,
       },

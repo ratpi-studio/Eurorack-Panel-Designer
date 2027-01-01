@@ -8,8 +8,8 @@ interface PanelPreviewProps {
   heightMm: number;
   /** The mounting holes, as the editor generates them for this panel. */
   holes: readonly MountingHole[];
-  /** Where the first hole column sits: the rail grid runs through it. */
-  firstColumnMm: number;
+  /** Where the first hole column sits: the rail grid runs through it. Null leaves the grid out. */
+  firstColumnMm: number | null;
   /** What the drawing shows, for screen readers. */
   label: string;
 }
@@ -45,7 +45,7 @@ export function PanelPreview({
       role="img"
       aria-label={label}
     >
-      {railGridXs(widthMm, firstColumnMm).map((x) => (
+      {(firstColumnMm === null ? [] : railGridXs(widthMm, firstColumnMm)).map((x) => (
         <line
           key={key(x)}
           className={holeColumns.has(key(x)) ? styles.tickOnHole : styles.tick}

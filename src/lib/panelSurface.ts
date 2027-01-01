@@ -1,11 +1,12 @@
 import {
   PanelElementType,
   isCircularElementProperties,
-  type InsertElementProperties,
   type MountingHole,
   type PanelElement,
+  type RectangularElementProperties,
   type Vector2,
 } from "./panelTypes";
+import { getSliderScrews } from "./sliderGeometry";
 
 export type SurfaceRing = Array<[number, number]>;
 export type SurfacePolygon = SurfaceRing[];
@@ -19,9 +20,28 @@ export interface PanelSurfaceInput {
   elements: PanelElement[];
 }
 
+/** A cut-out sized before rotation, turned by `rotationDeg` around its center like on the canvas. */
+export interface SizedCutoutShape {
+  kind: "rectangle" | "oval" | "slot" | "triangle";
+  center: Vector2;
+  widthMm: number;
+  heightMm: number;
+  rotationDeg: number;
+}
+
+export interface CircularCutoutShape {
+  kind: "circle";
+  center: Vector2;
+  diameterMm: number;
+}
+
+/** The true shape of a cut-out, for the files that draw circles and arcs rather than polygons. */
+export type CutoutShape = CircularCutoutShape | SizedCutoutShape;
+
 /** A hole through the panel, with the mounting hole or element that makes it. */
 export interface PanelCutout {
   ring: SurfaceRing;
+  shape: CutoutShape;
   source: MountingHole | PanelElement;
 }
 
@@ -117,63 +137,96 @@ function triangleRing(width: number, height: number): Vector2[] {
   ];
 }
 
-function elementCutoutRing(element: PanelElement): SurfaceRing | null {
-  const rotationDeg = element.rotationDeg ?? 0;
+/** The holes an element makes through the panel; none for texts and SVG patterns. */
+export function getElementCutoutShapes(element: PanelElement): CutoutShape[] {
+  const center = element.positionMm;
+  const sized = (kind: SizedCutoutShape["kind"], size: RectangularElementProperties) => ({
+    kind,
+    center,
+    widthMm: size.widthMm,
+    heightMm: size.heightMm,
+    rotationDeg: element.rotationDeg ?? 0,
+  });
 
   switch (element.type) {
     case PanelElementType.Jack:
     case PanelElementType.Potentiometer:
     case PanelElementType.Led:
-      return circleRing(element.positionMm, element.properties.diameterMm / 2);
+      return [{ kind: "circle", center, diameterMm: element.properties.diameterMm }];
     case PanelElementType.Switch:
+      return isCircularElementProperties(element.properties)
+        ? [{ kind: "circle", center, diameterMm: element.properties.diameterMm }]
+        : [sized("rectangle", element.properties)];
+    case PanelElementType.Slider:
+      return [
+        sized("rectangle", element.properties),
+        ...getSliderScrews(element.properties).map((screw) => ({
+          kind: "circle" as const,
+          center: elementPointToPanel(screw.center, center, element.rotationDeg),
+          diameterMm: screw.diameterMm,
+        })),
+      ];
     case PanelElementType.Rectangle:
-      if (isCircularElementProperties(element.properties)) {
-        return circleRing(element.positionMm, element.properties.diameterMm / 2);
-      }
-      return translateRing(
-        rectRing(element.properties.widthMm, element.properties.heightMm),
-        element.positionMm,
-        rotationDeg,
-      );
+      return [sized("rectangle", element.properties)];
     case PanelElementType.Oval:
-      return translateRing(
-        ellipseRing(element.properties.widthMm / 2, element.properties.heightMm / 2),
-        element.positionMm,
-        rotationDeg,
-      );
+      return [sized("oval", element.properties)];
     case PanelElementType.Slot:
-      return translateRing(
-        slotRing(element.properties.widthMm, element.properties.heightMm),
-        element.positionMm,
-        rotationDeg,
-      );
+      return [sized("slot", element.properties)];
     case PanelElementType.Triangle:
-      return translateRing(
-        triangleRing(element.properties.widthMm, element.properties.heightMm),
-        element.positionMm,
-        rotationDeg,
-      );
+      return [sized("triangle", element.properties)];
     case PanelElementType.Insert: {
-      const props = element.properties as InsertElementProperties;
+      const props = element.properties;
       if (props.outerDepthMm <= 0 || props.embedDepthMm <= 0 || props.innerDepthMm <= 0) {
-        return null;
+        return [];
       }
-      return circleRing(element.positionMm, props.innerDiameterMm / 2);
+      return [{ kind: "circle", center, diameterMm: props.innerDiameterMm }];
     }
-    case PanelElementType.Label:
-    case PanelElementType.SvgArtwork:
-      return null;
     default:
-      return null;
+      return [];
   }
 }
 
-function mountingHoleRing(hole: MountingHole): SurfaceRing {
-  if (hole.shape === "slot" && hole.slotLengthMm) {
-    return translateRing(slotRing(hole.slotLengthMm, hole.diameterMm), hole.center);
-  }
+export function getMountingHoleShape(hole: MountingHole): CutoutShape {
+  return hole.shape === "slot" && hole.slotLengthMm
+    ? {
+        kind: "slot",
+        center: hole.center,
+        widthMm: hole.slotLengthMm,
+        heightMm: hole.diameterMm,
+        rotationDeg: 0,
+      }
+    : { kind: "circle", center: hole.center, diameterMm: hole.diameterMm };
+}
 
-  return circleRing(hole.center, hole.diameterMm / 2);
+function cutoutShapeRing(shape: CutoutShape): SurfaceRing {
+  switch (shape.kind) {
+    case "circle":
+      return circleRing(shape.center, shape.diameterMm / 2);
+    case "rectangle":
+      return translateRing(
+        rectRing(shape.widthMm, shape.heightMm),
+        shape.center,
+        shape.rotationDeg,
+      );
+    case "oval":
+      return translateRing(
+        ellipseRing(shape.widthMm / 2, shape.heightMm / 2),
+        shape.center,
+        shape.rotationDeg,
+      );
+    case "slot":
+      return translateRing(
+        slotRing(shape.widthMm, shape.heightMm),
+        shape.center,
+        shape.rotationDeg,
+      );
+    case "triangle":
+      return translateRing(
+        triangleRing(shape.widthMm, shape.heightMm),
+        shape.center,
+        shape.rotationDeg,
+      );
+  }
 }
 
 export function panelOutlineRing(panelSizeMm: Vector2): SurfaceRing {
@@ -190,17 +243,17 @@ export function buildPanelCutouts({
   mountingHoles,
   elements,
 }: Pick<PanelSurfaceInput, "mountingHoles" | "elements">): PanelCutout[] {
-  const cutouts: PanelCutout[] = mountingHoles.map((hole) => ({
-    ring: mountingHoleRing(hole),
-    source: hole,
-  }));
-  for (const element of elements) {
-    const ring = elementCutoutRing(element);
-    if (ring) {
-      cutouts.push({ ring, source: element });
-    }
-  }
-  return cutouts;
+  const toCutout = (shape: CutoutShape, source: PanelCutout["source"]): PanelCutout => ({
+    ring: cutoutShapeRing(shape),
+    shape,
+    source,
+  });
+  return [
+    ...mountingHoles.map((hole) => toCutout(getMountingHoleShape(hole), hole)),
+    ...elements.flatMap((element) =>
+      getElementCutoutShapes(element).map((shape) => toCutout(shape, element)),
+    ),
+  ];
 }
 
 export function buildPanelSurfacePolygon(input: PanelSurfaceInput): SurfacePolygon {

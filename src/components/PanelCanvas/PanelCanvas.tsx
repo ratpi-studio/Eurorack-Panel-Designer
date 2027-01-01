@@ -25,7 +25,11 @@ import { useCanvasRender } from "./useCanvasRender";
 import { useCanvasSize } from "./useCanvasSize";
 import * as styles from "./PanelCanvas.css";
 
-const CANVAS_PADDING_PX = 48;
+// Space around the panel at 100% zoom. Phones run out of width, but still need room under the panel
+// for the label that gives its size and the zoom.
+const CANVAS_PADDING_PX: Vector2 = { x: 48, y: 48 };
+const NARROW_CANVAS_PADDING_PX: Vector2 = { x: 20, y: 44 };
+const NARROW_CANVAS_WIDTH_PX = 480;
 // How close, in pixels, a reference must come to an element's center to snap to it.
 const PATTERN_SNAP_PX = 10;
 
@@ -140,7 +144,8 @@ export function PanelCanvas({
         },
         zoom,
         pan,
-        paddingPx: CANVAS_PADDING_PX,
+        paddingPx:
+          canvasSize.x < NARROW_CANVAS_WIDTH_PX ? NARROW_CANVAS_PADDING_PX : CANVAS_PADDING_PX,
       }),
     [canvasSize, model.dimensions.heightMm, model.dimensions.widthMm, pan, zoom],
   );

@@ -19,6 +19,7 @@ export const elementTypeColors: Record<PanelElementType, string> = {
   [PanelElementType.Jack]: "#38bdf8",
   [PanelElementType.Potentiometer]: "#f472b6",
   [PanelElementType.Switch]: "#facc15",
+  [PanelElementType.Slider]: "#818cf8",
   [PanelElementType.Led]: "#f87171",
   [PanelElementType.Label]: "#f8fafc",
   [PanelElementType.Rectangle]: "#4ade80",

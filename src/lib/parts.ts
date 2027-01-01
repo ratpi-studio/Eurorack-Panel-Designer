@@ -29,6 +29,16 @@ import type { PanelElementType } from "./panelTypes";
  * - LEDs: 3 mm (T-1) and 5 mm (T-1¾) bodies, the dome pushed through the hole.
  * - Knobs: Tayda (Davies 1900H clone), Rogan PT series catalog (skirt diameter), Thonk (Tall
  *   Trimmer Topper).
+ * - Slide pots, checked in December 2026: Bourns PTL datasheet, whose housing opens a slot
+ *   2.8 mm wide and 7 mm longer than the travel for the lever, with M2 threads 11 mm further
+ *   apart than the travel. The panel opens the same slot. Bourns PTA and Alpha RAxx43F and
+ *   RAxx45F datasheets give the same screws, and levers that pass through that slot. M2 screws
+ *   take a 2.4 mm hole (ISO 273, medium fit).
+ * - Slide switches: E-Switch 500 datasheet, panel mounting drawings, SPDT and DPDT with tabs. The
+ *   Salecom TS-13 (SPDT) and TS-11 (DPDT) have the same frame, travel and tabs, but their
+ *   drawings give no panel cut-out.
+ * - Slider cap: Sifam LK070 datasheet (Thonk), 14 mm along the travel and 7.4 mm across. Every
+ *   slide pot is outlined with this one, over its whole travel.
  */
 
 /** Element types that can stand for a part. */
@@ -74,6 +84,63 @@ export const PANEL_PARTS: readonly PanelPart[] = [
   { id: "led3mm", type: "led", holeDiameterMm: 3 },
   { id: "led5mm", type: "led", holeDiameterMm: 5 },
 ];
+
+export type SliderPartId =
+  | "slidePot20"
+  | "slidePot30"
+  | "slidePot45"
+  | "slidePot60"
+  | "slideSwitchSpdt"
+  | "slideSwitchDpdt";
+
+/** A slide pot or a slide switch: its lever goes through an opening, between two screws. */
+export interface SliderPart {
+  id: SliderPartId;
+  /** Opening for the lever, along its travel. */
+  openingLengthMm: number;
+  /** Opening for the lever, across its travel. */
+  openingWidthMm: number;
+  /** Distance between the two screws, along the travel. */
+  screwSpacingMm: number;
+  screwDiameterMm: number;
+  /** What the cap of the lever covers on the front from one end of its travel to the other. */
+  capSweep?: { lengthMm: number; widthMm: number };
+}
+
+const SLIDER_CAP = { lengthMm: 14, widthMm: 7.4 };
+
+function slidePot(id: SliderPartId, travelMm: number): SliderPart {
+  return {
+    id,
+    openingLengthMm: travelMm + 7,
+    openingWidthMm: 2.8,
+    screwSpacingMm: travelMm + 11,
+    screwDiameterMm: 2.4,
+    capSweep: { lengthMm: travelMm + SLIDER_CAP.lengthMm, widthMm: SLIDER_CAP.widthMm },
+  };
+}
+
+const SLIDE_SWITCH = { openingLengthMm: 6.48, screwSpacingMm: 17.53, screwDiameterMm: 2.39 };
+
+export const SLIDER_PARTS: readonly SliderPart[] = [
+  slidePot("slidePot20", 20),
+  slidePot("slidePot30", 30),
+  slidePot("slidePot45", 45),
+  slidePot("slidePot60", 60),
+  { id: "slideSwitchSpdt", openingWidthMm: 4.19, ...SLIDE_SWITCH },
+  { id: "slideSwitchDpdt", openingWidthMm: 8.59, ...SLIDE_SWITCH },
+];
+
+/** Part a new slider starts as: the shortest travel, which leaves room on any panel. */
+export const DEFAULT_SLIDER_PART_ID: SliderPartId = "slidePot20";
+
+export function isSliderPartId(value: unknown): value is SliderPartId {
+  return SLIDER_PARTS.some((part) => part.id === value);
+}
+
+export function getSliderPart(id: SliderPartId): SliderPart {
+  return SLIDER_PARTS.find((part) => part.id === id) ?? SLIDER_PARTS[0];
+}
 
 export type KnobId =
   | "thonkTallTrimmerTopper"

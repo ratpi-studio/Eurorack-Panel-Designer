@@ -6,4 +6,6 @@
 
 import "@salnika/uipirate/style.css";
 
+import "@styles/uiFonts.css";
+
 import.meta.glob("./**/*.css.ts", { eager: true });

@@ -26,11 +26,11 @@
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     },
     {
-      "source": "/eurorack-panel-templates/:file.stl",
+      "source": "/:folder/:file.stl",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     },
     {
-      "source": "/eurorack-panel-templates/:file.kicad_pcb",
+      "source": "/:folder/:file.kicad_pcb",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ]

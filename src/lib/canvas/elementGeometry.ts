@@ -6,6 +6,7 @@ import {
   type PanelElement,
   type Vector2,
 } from "@lib/panelTypes";
+import { getSliderFootprintMm } from "@lib/sliderGeometry";
 import { getLabelTextLayout } from "@lib/text/textLayout";
 import { PT_TO_MM } from "@lib/units";
 
@@ -147,6 +148,10 @@ function isPointInsideElement(pointMm: Vector2, element: PanelElement): boolean 
       const halfWidth = element.properties.widthMm / 2;
       const halfHeight = element.properties.heightMm / 2;
       return Math.abs(localPoint.x) <= halfWidth && Math.abs(localPoint.y) <= halfHeight;
+    }
+    case PanelElementType.Slider: {
+      const { widthMm, heightMm } = getSliderFootprintMm(element.properties);
+      return Math.abs(localPoint.x) <= widthMm / 2 && Math.abs(localPoint.y) <= heightMm / 2;
     }
     case PanelElementType.Oval:
       return isPointInOval(localPoint, element.properties.widthMm, element.properties.heightMm);
@@ -350,6 +355,10 @@ export function getElementBounds(element: PanelElement): ElementBounds {
         rotation,
       );
     }
+    case PanelElementType.Slider: {
+      const { widthMm, heightMm } = getSliderFootprintMm(element.properties);
+      return getRectBounds(element.positionMm, widthMm, heightMm, rotation);
+    }
     case PanelElementType.Triangle: {
       return getTriangleBounds(
         element.positionMm,
@@ -383,7 +392,7 @@ export function getElementBounds(element: PanelElement): ElementBounds {
   }
 }
 
-/** Size of the element's unrotated bounding box. */
+/** Size of the element before rotation; of its opening alone for a slider, without its screws. */
 export function getElementSizeMm(element: PanelElement): ElementSizeMm {
   switch (element.type) {
     case PanelElementType.Jack:
@@ -402,6 +411,7 @@ export function getElementSizeMm(element: PanelElement): ElementSizeMm {
         return { widthMm: element.properties.diameterMm, heightMm: element.properties.diameterMm };
       }
       return { widthMm: element.properties.widthMm, heightMm: element.properties.heightMm };
+    case PanelElementType.Slider:
     case PanelElementType.Rectangle:
     case PanelElementType.Oval:
     case PanelElementType.Slot:

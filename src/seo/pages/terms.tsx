@@ -13,7 +13,7 @@ import type { ContentPage } from "../types";
  * The day these terms last changed. Change it with the text, and mention the change in the
  * changelog: the terms say both are where users learn of a change.
  */
-const TERMS_UPDATED = "2026-12-30";
+const TERMS_UPDATED = "2026-12-31";
 
 const SITE_HOST = new URL(SITE_ORIGIN).host;
 
@@ -68,8 +68,9 @@ function Body() {
             </li>
             <li>
               Your designs, projects and settings are kept in your browser’s storage, on your
-              device. We do not receive them, except a design you send to order it. Clearing your
-              browser’s data deletes them: export a JSON copy of the designs you want to keep.
+              device. We do not receive them, except a design you send to order it or to share it by
+              link. Clearing your browser’s data deletes them: export a JSON copy of the designs you
+              want to keep.
             </li>
             <li>
               You are responsible for what you put in a design. The images, SVG files and text you
@@ -89,8 +90,8 @@ function Body() {
           </p>
           <ul>
             <li>
-              the files you export from the service (STL, SVG, PNG, KiCad and JSON files), or files
-              made from them;
+              the files you export from the service (STL, SVG, PNG, DXF, KiCad, CSV and JSON files),
+              or files made from them;
             </li>
             <li>
               panels, or any other object, made from those files or from a design made with the
@@ -221,12 +222,17 @@ function Body() {
             <li>
               <strong>Orders.</strong> The design and the colours you send, as section 06 describes.
             </li>
+            <li>
+              <strong>Shared links.</strong> When you create a link to a design, a copy of the
+              design and a picture of it are stored with Vercel. Anyone who has the link can see and
+              copy them.
+            </li>
           </ul>
           <p>
             Audience measurement, usage metrics and error reports rest on our legitimate interest in
-            keeping the service working and knowing how it is used. Orders rest on the order you
-            place. We keep this data only as long as these purposes need it, we never sell it, and
-            we use it for nothing else.
+            keeping the service working and knowing how it is used. Orders and shared links rest on
+            your request. We keep this data only as long as these purposes need it, we never sell
+            it, and we use it for nothing else.
           </p>
           <p>
             Under the GDPR, you may ask to access, correct or delete your data, or object to its

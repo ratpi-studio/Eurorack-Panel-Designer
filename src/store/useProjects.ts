@@ -1,15 +1,11 @@
 import React from "react";
 
 import { useI18n } from "@i18n/I18nContext";
-import {
-  DEFAULT_BLANK_PANEL_HP,
-  OPEN_WIDTH_PARAM,
-  createBlankPanelModel,
-  readOpenWidthParam,
-} from "@lib/blankPanel";
+import { OPEN_PANEL_PARAMS, createBlankPanelModel, readOpenPanel } from "@lib/blankPanel";
 import { type MountingHole, type PanelModel } from "@lib/panelTypes";
 import { buildPanelPngDataUrl } from "@lib/canvas/exportPng";
-import { collectTextFontIds } from "@lib/designLayer";
+import { getElementTypeLabels } from "@lib/componentList";
+import { collectTextFontIds, hasDesignElements } from "@lib/designLayer";
 import { recordEditorAction, startEditorExport } from "@lib/editorMetrics";
 import {
   DEFAULT_EXPORT_FORMAT,
@@ -65,9 +61,38 @@ interface UseProjectsResult {
   handleExportKicadSvg: () => void;
   handleExportKicadPcb: () => void;
   handleExportStl: (thicknessMm: number, fileName?: string) => void;
+  handleExportDxf: () => void;
+  handleExportDrillingTable: () => void;
   exportFormat: ExportFormat;
   setExportFormat: (format: ExportFormat) => void;
   handleReset: () => void;
+}
+
+function downloadFile(
+  contents: string,
+  mimeType: string,
+  projectName: string,
+  suffix: string,
+): void {
+  const url = URL.createObjectURL(new Blob([contents], { type: mimeType }));
+  const link = document.createElement("a");
+  const baseName = (projectName || "panel").trim().replace(/\s+/g, "-");
+  link.download = `${baseName || "panel"}${suffix}`;
+  link.href = url;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/** The texts and patterns of a design as silkscreen; loads the STL code only when there are some. */
+async function traceSilkscreen(model: PanelModel, mountingHoles: MountingHole[]) {
+  if (!hasDesignElements(model.elements)) {
+    return { polygons: [], warnings: [] };
+  }
+  const [{ buildDesignSilkscreen }] = await Promise.all([
+    import("@lib/exportStl"),
+    loadTextFonts(collectTextFontIds(model.elements)),
+  ]);
+  return buildDesignSilkscreen(model, mountingHoles);
 }
 
 export function useProjects({
@@ -384,19 +409,17 @@ export function useProjects({
 
   const handleExportKicadPcb = React.useCallback(() => {
     const finishExport = startEditorExport("kicadPcb");
-    import("@lib/exportKicad")
-      .then(({ buildKicadPcbFile }) => {
-        const pcb = buildKicadPcbFile(outputModel, mountingHoles);
-        const blob = new Blob([pcb], { type: "text/plain" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        const baseName = (projectName || "panel").trim().replace(/\s+/g, "-");
-        link.download = `${baseName || "panel"}.kicad_pcb`;
-        link.href = url;
-        link.click();
-        URL.revokeObjectURL(url);
+    Promise.all([import("@lib/exportKicad"), traceSilkscreen(outputModel, mountingHoles)])
+      .then(([{ buildKicadPcbFile }, silkscreen]) => {
+        const pcb = buildKicadPcbFile(outputModel, mountingHoles, silkscreen.polygons);
+        downloadFile(pcb, "text/plain", projectName, ".kicad_pcb");
         finishExport("success");
-        setStatus(t.projects.messages.kicadPcbExport, "success");
+        setStatus(
+          silkscreen.warnings.length
+            ? t.projects.messages.kicadPcbExportWithWarnings(silkscreen.warnings.length)
+            : t.projects.messages.kicadPcbExport,
+          "success",
+        );
       })
       .catch((error) => {
         finishExport("failure");
@@ -404,6 +427,42 @@ export function useProjects({
         setStatus(t.projects.messages.kicadError, "error");
       });
   }, [mountingHoles, outputModel, projectName, setStatus, t.projects.messages]);
+
+  const handleExportDxf = React.useCallback(() => {
+    const finishExport = startEditorExport("dxf");
+    import("@lib/exportDxf")
+      .then(({ buildPanelDxf }) => {
+        const dxf = buildPanelDxf(outputModel, mountingHoles);
+        downloadFile(dxf, "image/vnd.dxf", projectName, ".dxf");
+        finishExport("success");
+        setStatus(t.projects.messages.dxfExport, "success");
+      })
+      .catch((error) => {
+        finishExport("failure");
+        reportError(error, "export-dxf");
+        setStatus(t.projects.messages.dxfError, "error");
+      });
+  }, [mountingHoles, outputModel, projectName, setStatus, t.projects.messages]);
+
+  const handleExportDrillingTable = React.useCallback(() => {
+    const finishExport = startEditorExport("drillingTable");
+    import("@lib/drillingTable")
+      .then(({ buildDrillingTableCsv }) => {
+        // The whole design: hidden elements stay out of the table, but count in the names.
+        const csv = buildDrillingTableCsv(panelModel, {
+          types: getElementTypeLabels(t.palette.items),
+          mountingHole: t.projects.drillingTableMountingHole,
+        });
+        downloadFile(csv, "text/csv", projectName, "-drilling.csv");
+        finishExport("success");
+        setStatus(t.projects.messages.drillingTableExport, "success");
+      })
+      .catch((error) => {
+        finishExport("failure");
+        reportError(error, "export-drilling-table");
+        setStatus(t.projects.messages.drillingTableError, "error");
+      });
+  }, [panelModel, projectName, setStatus, t]);
 
   const handleExportStl = React.useCallback(
     (thicknessMm: number, fileName?: string) => {
@@ -491,10 +550,9 @@ export function useProjects({
     return true;
   }, [lastDeletedProject, markSavedState, setStatus, t.projects.messages, trySaveProject]);
 
-  /** Replaces the design with a blank 3U panel of `widthHp` HP, as an untitled project. */
+  /** Replaces the design with a blank panel, as an untitled project. */
   const startBlankPanel = React.useCallback(
-    (widthHp: number, message: string) => {
-      const blankModel = createBlankPanelModel(widthHp);
+    (blankModel: PanelModel, message: string) => {
       setModel(blankModel);
       clearHistory();
       setPlacementType(null);
@@ -518,21 +576,22 @@ export function useProjects({
   );
 
   const handleReset = React.useCallback(() => {
-    startBlankPanel(DEFAULT_BLANK_PANEL_HP, t.projects.messages.reset);
+    startBlankPanel(createBlankPanelModel(), t.projects.messages.reset);
   }, [startBlankPanel, t.projects.messages.reset]);
 
-  // "Open in the editor" on a panel template lands here with ?hp=<width>. The work in progress is
-  // saved first, as a new project does, then a blank panel of that width replaces it. A shared
-  // design asked for in the same address wins: the effect above has already taken it.
-  const hasOpenedWidth = React.useRef(false);
+  // "Open in the editor" on a panel template lands here with ?hp=<width>, and a format for the 1U
+  // and Kosmo ones. The work in progress is saved first, as a new project does, then that blank
+  // panel replaces it. A shared design asked for in the same address wins: the effect above has
+  // already taken it.
+  const hasOpenedPanel = React.useRef(false);
   React.useEffect(() => {
-    const widthHp = readOpenWidthParam(window.location.search);
-    if (widthHp === null || hasOpenedWidth.current) {
+    const blankModel = readOpenPanel(window.location.search);
+    if (blankModel === null || hasOpenedPanel.current) {
       return;
     }
-    hasOpenedWidth.current = true;
+    hasOpenedPanel.current = true;
     const params = new URLSearchParams(window.location.search);
-    params.delete(OPEN_WIDTH_PARAM);
+    OPEN_PANEL_PARAMS.forEach((name) => params.delete(name));
     const search = params.toString();
     window.history.replaceState(
       window.history.state,
@@ -545,7 +604,9 @@ export function useProjects({
     if (usePanelStore.getState().model.elements.length > 0) {
       handleSaveProject();
     }
-    startBlankPanel(widthHp, t.projects.messages.openedWidth(widthHp));
+    const { widthHp, widthMm } = blankModel.dimensions;
+    const size = blankModel.format.system === "kosmo" ? `${widthMm} mm` : `${widthHp} HP`;
+    startBlankPanel(blankModel, t.projects.messages.openedPanel(size));
   }, [handleSaveProject, startBlankPanel, t.projects.messages]);
 
   return {
@@ -569,6 +630,8 @@ export function useProjects({
     handleExportKicadSvg,
     handleExportKicadPcb,
     handleExportStl,
+    handleExportDxf,
+    handleExportDrillingTable,
     exportFormat,
     setExportFormat,
     handleReset,

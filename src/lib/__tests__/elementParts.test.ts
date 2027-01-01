@@ -35,15 +35,14 @@ describe("getFrontOutline", () => {
       hasHardware: true,
     });
     const knob = place(PanelElementType.Potentiometer, 20);
-    expect(getFrontOutline(knob)?.diameterMm).toBe(12.7);
+    expect(getFrontOutline(knob)).toMatchObject({ diameterMm: 12.7 });
     expect(
-      getFrontOutline(withProperties(knob, { ...knob.properties, knobId: "roganPt3ps" }))
-        ?.diameterMm,
-    ).toBe(18.47);
+      getFrontOutline(withProperties(knob, { ...knob.properties, knobId: "roganPt3ps" })),
+    ).toMatchObject({ diameterMm: 18.47 });
     // Without a knob, the washer under the nut is what shows.
     expect(
-      getFrontOutline(withProperties(knob, { diameterMm: 7, partId: "alpha9mm" }))?.diameterMm,
-    ).toBe(12);
+      getFrontOutline(withProperties(knob, { diameterMm: 7, partId: "alpha9mm" })),
+    ).toMatchObject({ diameterMm: 12 });
   });
 
   it("outlines the nut of a 1/4 in jack placed on a Kosmo panel", () => {
@@ -62,7 +61,7 @@ describe("getFrontOutline", () => {
   });
 
   it("outlines the nut of a toggle, and nothing for the other shapes", () => {
-    expect(getFrontOutline(place(PanelElementType.Switch, 20))?.diameterMm).toBe(8);
+    expect(getFrontOutline(place(PanelElementType.Switch, 20))).toMatchObject({ diameterMm: 8 });
     expect(getFrontOutline(rectangularSwitch())).toBeNull();
     expect(getFrontOutline(place(PanelElementType.Rectangle, 20))).toBeNull();
   });

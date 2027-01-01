@@ -42,6 +42,18 @@ export const ToggleSwitchIcon = createLucideIcon({
   ],
 });
 
+/** A slider: its cap on its slot. */
+export const SliderIcon = createLucideIcon({
+  name: "panel-slider",
+  size: 24,
+  node: [
+    ["path", { d: "M12 2v6", key: "slot-top" }],
+    ["rect", { x: "7", y: "8", width: "10", height: "6", rx: "1.5", key: "cap" }],
+    ["path", { d: "M10 11h4", key: "mark" }],
+    ["path", { d: "M12 14v8", key: "slot-bottom" }],
+  ],
+});
+
 /** An LED lighting up: its dome, its legs and its light. */
 export const LedIcon = createLucideIcon({
   name: "panel-led",

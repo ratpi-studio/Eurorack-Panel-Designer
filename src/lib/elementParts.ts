@@ -4,9 +4,20 @@ import {
   isCircularElementProperties,
   type CircularElementProperties,
   type PanelElement,
+  type SliderElement,
+  type SliderElementProperties,
   type Vector2,
 } from "./panelTypes";
-import { getKnob, getPart, getPartsForType, isPartId, type PartId } from "./parts";
+import {
+  getKnob,
+  getPart,
+  getPartsForType,
+  getSliderPart,
+  isPartId,
+  type PartId,
+  type SliderPartId,
+} from "./parts";
+import { getSliderFootprintMm } from "./sliderGeometry";
 
 /**
  * What the part select of an element offers: one of its parts, or a hole of its own. Switches
@@ -70,24 +81,85 @@ export function applyPartChoice(
     : ownHole;
 }
 
-/** Round outline of what an element takes on the front of the panel. */
-export interface FrontOutline {
+/** The properties of a slider once a part is picked: its opening and its screw holes. */
+export function applySliderPart(partId: SliderPartId, label?: string): SliderElementProperties {
+  const part = getSliderPart(partId);
+  return {
+    label,
+    partId,
+    widthMm: part.openingWidthMm,
+    heightMm: part.openingLengthMm,
+    screwHoles: true,
+    screwSpacingMm: part.screwSpacingMm,
+    screwDiameterMm: part.screwDiameterMm,
+  };
+}
+
+// Sizes closer than this count as the same.
+const SIZE_MATCH_TOLERANCE_MM = 0.001;
+
+/** Whether a slider still has the opening and the screws of its part. */
+export function matchesSliderPart(properties: SliderElementProperties): boolean {
+  if (!properties.partId) {
+    return true;
+  }
+  const recommended = applySliderPart(properties.partId);
+  const keys = ["widthMm", "heightMm", "screwSpacingMm", "screwDiameterMm"] as const;
+  return keys.every(
+    (key) => Math.abs(properties[key] - recommended[key]) <= SIZE_MATCH_TOLERANCE_MM,
+  );
+}
+
+interface FrontOutlineBase {
   elementId: string;
   center: Vector2;
-  /** Its knob, nut or washer, and at least its hole. */
-  diameterMm: number;
-  /** A knob, nut or washer is wider than the hole. */
+  /** A knob, cap, nut or washer goes further than the hole. */
   hasHardware: boolean;
 }
+
+/** The knob, nut or washer around a round hole, and at least the hole. */
+export interface RoundFrontOutline extends FrontOutlineBase {
+  kind: "round";
+  diameterMm: number;
+}
+
+/** What the cap of a slider covers over its travel, and at least its opening and screws. */
+export interface BoxFrontOutline extends FrontOutlineBase {
+  kind: "box";
+  widthMm: number;
+  heightMm: number;
+  rotationDeg: number;
+}
+
+/** What an element takes on the front of the panel. */
+export type FrontOutline = RoundFrontOutline | BoxFrontOutline;
 
 // Outlines that only touch are fine: snapping often puts them exactly side by side.
 const OVERLAP_TOLERANCE_MM = 0.01;
 
+function getSliderOutline(element: SliderElement): BoxFrontOutline {
+  const { properties } = element;
+  const hole = getSliderFootprintMm(properties);
+  const sweep = properties.partId ? getSliderPart(properties.partId).capSweep : undefined;
+  return {
+    kind: "box",
+    elementId: element.id,
+    center: element.positionMm,
+    widthMm: Math.max(hole.widthMm, sweep?.widthMm ?? 0),
+    heightMm: Math.max(hole.heightMm, sweep?.lengthMm ?? 0),
+    rotationDeg: element.rotationDeg ?? 0,
+    hasHardware: sweep !== undefined,
+  };
+}
+
 /**
- * The outline of the knob, nut or washer of a jack, knob, switch or LED, from its part and its
- * knob. Null for the elements without a round hole.
+ * What a jack, knob, switch, LED or slider takes on the front, from its part and its knob. Null for
+ * the elements that stand for no part.
  */
 export function getFrontOutline(element: PanelElement): FrontOutline | null {
+  if (element.type === PanelElementType.Slider) {
+    return getSliderOutline(element);
+  }
   if (!hasRoundHole(element)) {
     return null;
   }
@@ -99,6 +171,7 @@ export function getFrontOutline(element: PanelElement): FrontOutline | null {
     knobId ? getKnob(knobId).diameterMm : 0,
   );
   return {
+    kind: "round",
     elementId: element.id,
     center: element.positionMm,
     diameterMm: Math.max(diameterMm, hardwareMm),
@@ -106,8 +179,70 @@ export function getFrontOutline(element: PanelElement): FrontOutline | null {
   };
 }
 
+function toRadians(degrees: number): number {
+  return (degrees * Math.PI) / 180;
+}
+
+/** Half of what an outline spans along a direction, given as a unit vector. */
+function halfSpan(outline: FrontOutline, axis: Vector2): number {
+  if (outline.kind === "round") {
+    return outline.diameterMm / 2;
+  }
+  const angle = toRadians(outline.rotationDeg);
+  const along = { x: Math.cos(angle), y: Math.sin(angle) };
+  return (
+    (Math.abs(axis.x * along.x + axis.y * along.y) * outline.widthMm) / 2 +
+    (Math.abs(axis.y * along.x - axis.x * along.y) * outline.heightMm) / 2
+  );
+}
+
+/** How deep two outlines run into each other, zero or less when they stay apart. */
+function outlineOverlapMm(a: FrontOutline, b: FrontOutline): number {
+  const offset = { x: b.center.x - a.center.x, y: b.center.y - a.center.y };
+  const axes: Vector2[] = [];
+  for (const [outline, other] of [
+    [a, b],
+    [b, a],
+  ]) {
+    if (outline.kind === "round") {
+      continue;
+    }
+    const angle = toRadians(outline.rotationDeg);
+    const right = { x: Math.cos(angle), y: Math.sin(angle) };
+    const down = { x: -right.y, y: right.x };
+    axes.push(right, down);
+    if (other.kind === "round") {
+      // The nearest corner is the last direction that can tell a circle from a box.
+      const local = {
+        x:
+          (other.center.x - outline.center.x) * right.x +
+          (other.center.y - outline.center.y) * right.y,
+        y:
+          (other.center.x - outline.center.x) * down.x +
+          (other.center.y - outline.center.y) * down.y,
+      };
+      const corner = {
+        x: Math.abs(local.x) - outline.widthMm / 2,
+        y: Math.abs(local.y) - outline.heightMm / 2,
+      };
+      if (corner.x > 0 && corner.y > 0) {
+        return other.diameterMm / 2 - Math.hypot(corner.x, corner.y);
+      }
+    }
+  }
+  if (!axes.length) {
+    return halfSpan(a, offset) + halfSpan(b, offset) - Math.hypot(offset.x, offset.y);
+  }
+  return Math.min(
+    ...axes.map(
+      (axis) =>
+        halfSpan(a, axis) + halfSpan(b, axis) - Math.abs(offset.x * axis.x + offset.y * axis.y),
+    ),
+  );
+}
+
 /**
- * Elements whose knob, nut or washer runs into another element's, or into its hole. Two bare
+ * Elements whose knob, cap, nut or washer runs into another element's, or into its hole. Two bare
  * holes are left out: overlapping holes already merge into one opening.
  */
 export function findCrowdedElements(elements: PanelElement[]): Set<string> {
@@ -119,11 +254,7 @@ export function findCrowdedElements(elements: PanelElement[]): Set<string> {
       if (!outline.hasHardware && !other.hasHardware) {
         continue;
       }
-      const distanceMm = Math.hypot(
-        other.center.x - outline.center.x,
-        other.center.y - outline.center.y,
-      );
-      if (distanceMm < (outline.diameterMm + other.diameterMm) / 2 - OVERLAP_TOLERANCE_MM) {
+      if (outlineOverlapMm(outline, other) > OVERLAP_TOLERANCE_MM) {
         crowded.add(outline.elementId);
         crowded.add(other.elementId);
       }

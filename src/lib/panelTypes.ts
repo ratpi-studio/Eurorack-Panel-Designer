@@ -1,5 +1,12 @@
 import { normalizePanelFormat, resolvePanelDimensions, type PanelFormat } from "./panelFormat";
-import { isKnobId, isPartForType, type KnobId, type PartId } from "./parts";
+import {
+  isKnobId,
+  isPartForType,
+  isSliderPartId,
+  type KnobId,
+  type PartId,
+  type SliderPartId,
+} from "./parts";
 import { DEFAULT_TEXT_FONT_ID, isTextFontId, type TextFontId } from "./text/textFonts";
 
 export interface Vector2 {
@@ -11,6 +18,7 @@ export enum PanelElementType {
   Jack = "jack",
   Potentiometer = "potentiometer",
   Switch = "switch",
+  Slider = "slider",
   Led = "led",
   Label = "label",
   Rectangle = "rectangle",
@@ -66,6 +74,20 @@ export interface KnobElementProperties extends CircularElementProperties {
 export type SwitchElementProperties = CircularElementProperties | RectangularElementProperties;
 
 /**
+ * A slide pot or a slide switch: the opening its lever goes through, `heightMm` along the travel and
+ * `widthMm` across it before rotation, and a screw hole past each end of it.
+ */
+export interface SliderElementProperties extends RectangularElementProperties {
+  /** Real component the slider is for (see `SLIDER_PARTS`); its cap shows on the canvas. */
+  partId?: SliderPartId;
+  /** Off for the sliders held by their circuit board. */
+  screwHoles: boolean;
+  /** Distance between the screws, along the travel. */
+  screwSpacingMm: number;
+  screwDiameterMm: number;
+}
+
+/**
  * Where a text lies over an SVG pattern: `knockout` clears the pattern around the text (its
  * bounding box grown by the padding), `merge` joins the text and the pattern into one relief.
  */
@@ -118,6 +140,7 @@ export type PanelElementPropertiesMap = {
   [PanelElementType.Jack]: CircularElementProperties;
   [PanelElementType.Potentiometer]: KnobElementProperties;
   [PanelElementType.Switch]: SwitchElementProperties;
+  [PanelElementType.Slider]: SliderElementProperties;
   [PanelElementType.Led]: CircularElementProperties;
   [PanelElementType.Label]: LabelElementProperties;
   [PanelElementType.Rectangle]: RectangularElementProperties;
@@ -137,6 +160,7 @@ export type PanelElement =
   | PanelElementForType<PanelElementType.Jack>
   | PanelElementForType<PanelElementType.Potentiometer>
   | PanelElementForType<PanelElementType.Switch>
+  | PanelElementForType<PanelElementType.Slider>
   | PanelElementForType<PanelElementType.Led>
   | PanelElementForType<PanelElementType.Label>
   | PanelElementForType<PanelElementType.Rectangle>
@@ -152,6 +176,9 @@ export type LabelElement = PanelElementForType<PanelElementType.Label>;
 export function isLabelElement(element: PanelElement): element is LabelElement {
   return element.type === PanelElementType.Label;
 }
+
+/** A slide pot or a slide switch. */
+export type SliderElement = PanelElementForType<PanelElementType.Slider>;
 
 /** An element whose hole is a circle of `diameterMm`. */
 export type RoundHoleElement =
@@ -460,7 +487,8 @@ export interface SerializedPanel {
 // them (`knobId`), and switches can have a round hole (`diameterMm`).
 // v9: panels have a format (`format`): 1U to 4U, or a custom size.
 // v10: formats name their system (`format.system`): Eurorack, or Kosmo.
-export const SERIALIZATION_VERSION = 10;
+// v11: sliders (`slider`), with the opening of their lever and their screw holes.
+export const SERIALIZATION_VERSION = 11;
 
 export function isCircularElementProperties(
   properties: PanelElement["properties"],
@@ -595,6 +623,23 @@ function toRectangularSwitchProperties(
   return next;
 }
 
+/** Keeps the part only when it exists, and fills in the screws a design may lack. */
+function normalizeSliderProperties(
+  properties: RectangularElementProperties,
+): SliderElementProperties {
+  const { partId, screwHoles, screwSpacingMm, screwDiameterMm } = properties as Partial<
+    Record<keyof SliderElementProperties, unknown>
+  >;
+  const next: SliderElementProperties = {
+    ...properties,
+    screwHoles: screwHoles === true,
+    screwSpacingMm: Math.max(0, readFiniteNumber(screwSpacingMm) ?? 0),
+    screwDiameterMm: Math.max(0, readFiniteNumber(screwDiameterMm) ?? 0),
+  };
+  delete next.partId;
+  return isSliderPartId(partId) ? { ...next, partId } : next;
+}
+
 export function sanitizePropertiesForType<TType extends PanelElementType>(
   type: TType,
   properties?: PanelElement["properties"] | null,
@@ -617,6 +662,11 @@ export function sanitizePropertiesForType<TType extends PanelElementType>(
       }
       if (isRectangularElementProperties(properties)) {
         return toRectangularSwitchProperties(properties) as PanelElementPropertiesMap[TType];
+      }
+      return null;
+    case PanelElementType.Slider:
+      if (isRectangularElementProperties(properties)) {
+        return normalizeSliderProperties(properties) as PanelElementPropertiesMap[TType];
       }
       return null;
     case PanelElementType.Rectangle:
@@ -666,6 +716,16 @@ export function withElementProperties(
     }
     case PanelElementType.Switch: {
       const nextProperties = sanitizePropertiesForType(PanelElementType.Switch, properties);
+      if (!nextProperties) {
+        return element;
+      }
+      return {
+        ...element,
+        properties: nextProperties,
+      };
+    }
+    case PanelElementType.Slider: {
+      const nextProperties = sanitizePropertiesForType(PanelElementType.Slider, properties);
       if (!nextProperties) {
         return element;
       }

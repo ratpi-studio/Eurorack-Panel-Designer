@@ -21,9 +21,9 @@ Single-page web app to sketch Eurorack front panels. The canvas mirrors a real p
 - Automatic conversion between centimeters, millimeters, and HP, with panels cut at the width Doepfer publishes (a 6 HP panel is 30.00 mm, not 30.48 mm) and the 3U height of 128.5 mm.
 - Panel formats: 3U Eurorack (128.5 mm), 1U Intellijel (39.65 mm), 1U Pulp Logic tiles (43.18 mm, multiples of 6 HP), 2U and 4U rows, Kosmo (200 mm, in steps of 2.5 cm), or a custom size in millimeters.
 - Library of panel elements with editable geometry, rotation, and labels.
-- Real parts with the hole to drill for them, from their datasheets (Thonkiconn, Switchcraft and Rean 1/4 in jacks, Johnson and Tayda 4 mm banana sockets, Alpha 9 mm pots, Bourns PEC11R encoders, Dailywell toggles, LEDs) and the knob that goes on each knob, outlined on the canvas with their nuts and washers, in red where they run into each other.
+- Real parts with the hole to drill for them, from their datasheets (Thonkiconn, Switchcraft and Rean 1/4 in jacks, Johnson and Tayda 4 mm banana sockets, Alpha 9 mm pots, Bourns PEC11R encoders, Dailywell toggles, slide pots, slide switches, LEDs) and the knob that goes on each knob, outlined on the canvas with their nuts and washers, in red where they run into each other.
 - Generated mounting holes that update with the panel width, on the 5.08 mm grid of the rails: first column 7.5 mm from the left edge, the others a whole number of HP from it. Kosmo panels take one column 3 mm from each side.
-- Local projects (save/load/delete) plus JSON, PNG, SVG, KiCad Edge.Cuts (SVG or `.kicad_pcb`), and STL exports (vector extrusion, thickness picker, and live 3D preview).
+- Local projects (save/load/delete) plus JSON, PNG, SVG, DXF, KiCad (Edge.Cuts as SVG, or a `.kicad_pcb` with the texts on its silkscreen), a drilling table (CSV), and STL exports (vector extrusion, thickness picker, and live 3D preview).
 
 ## Tech stack
 
@@ -44,7 +44,8 @@ plain HTML that needs none:
   reference pages (`/eurorack-hp-to-mm/`, `/eurorack-panel-dimensions/`, `/eurorack-drill-sizes/`,
   `/3d-print-eurorack-panel/`, `/kicad-eurorack-panel/`), the blank panel templates
   (`/eurorack-panel-templates/`, with a page for the common widths, such as
-  `/eurorack-panel-templates/8hp/`), and the terms of use (`/terms/`). They
+  `/eurorack-panel-templates/8hp/`), the 1U and Kosmo ones (`/eurorack-1u-panel-templates/`,
+  `/kosmo-panel-templates/`), and the terms of use (`/terms/`). They
   are React pages built with the
   [UI kit](#ui-kit), rendered to plain HTML at build time by `scripts/seo/plugin.ts`, along with
   `sitemap.xml`, `robots.txt`, `llms.txt` and `llms-full.txt`. Their styles are a stylesheet
@@ -53,9 +54,11 @@ plain HTML that needs none:
   it is an island, hydrated over the HTML the build rendered for it; the other pages load no
   script. Every measurement on the pages is read from `src/lib`, so a page cannot quote a number
   the editor no longer applies.
-- The templates are blank 3U panels from 1 to 42 HP, each as an SVG outline, an STL and a
-  `.kicad_pcb`, written at build time by the editor's own export code (`src/seo/templateFiles.ts`).
-  Their **Open** link starts the editor on a blank panel of that width, through `/?hp=<width>`.
+- The templates are blank panels, 3U from 1 to 42 HP, 1U (Intellijel and Pulp Logic) and Kosmo,
+  each as an SVG outline, an STL and a `.kicad_pcb`, written at build time by the editor's own
+  export code (`src/seo/templateFiles.ts`). Their **Open** link starts the editor on the same blank
+  panel: `/?hp=<width>` in 3U, `/?hp=<width>&format=1u-intellijel` or `1u-pulp-logic` in 1U, and
+  `/?mm=<width>&format=kosmo` for Kosmo.
 - `vp dev` serves the very files the build makes, built on the first request and again after a
   source file changes: reload the page to see a change.
 - `public/images/og.png` is the link preview card, drawn by `scripts/generate-og-image.py` and
@@ -69,7 +72,7 @@ own. Give a template width a page of its own by adding it to `TEMPLATE_PAGE_WIDT
 
 The content pages use UIPIRATE (`@salnika/uipirate`), the Ratpi UI kit: React components and
 vanilla-extract tokens, set in Geist and Geist Mono (SIL OFL, served from `public/fonts/ui/`). The
-editor keeps its own styles.
+editor shares these fonts and keeps its own styles.
 
 The kit is not on the public npm registry, so the repository vendors the package as
 `vendor/salnika-uipirate-<version>.tgz`: installs need no token, locally, in CI and on Vercel. To
@@ -137,17 +140,20 @@ Metrics run on official builds using the existing Sentry configuration and tunne
 - **Components** lists every placed element. Click a row to select it (Shift or ⌘/Ctrl-click to add it to the selection), double-click its name to rename it, and use its buttons to hide, lock, or delete it. Hidden components stay in the project but are left out of the canvas, the 3D view, every export, and orders; the eye button above the list (**Show all hidden components**) brings them back. Locked components cannot be picked or moved on the canvas, but can still be selected and edited from the list.
 - Placed cut-outs are tinted with their palette color and show their measurements (diameter inside round holes, width × height inside other shapes); the selected element gets dimension lines along its sides. Toggle them with the **Dimensions** button in the Display tab. Exports keep using the panel and design colors.
 - Jacks, knobs, switches, and LEDs stand for a real part, chosen in the **Part** menu of their properties: new ones start as the most common part (Thonkiconn, or a Rean 1/4 in jack on Kosmo panels, Alpha 9 mm pot, Dailywell sub-mini toggle, 3 mm LED). Jacks also come as Switchcraft 1/4 in jacks and as Johnson or Tayda 4 mm banana sockets. A part sets the hole to drill for it, from its datasheet; change the diameter to leave some play, and **Use Ø… mm** brings the recommended one back. **Custom hole** keeps a hole of your own, and switches choose a round or a rectangular one. Knobs also pick the **Knob** that goes on them.
-- The canvas outlines the knob, nut, or washer of each part, dashed in the element's color, and in red when it runs into another component: two knobs too close together, or a knob over an LED. The properties of the element warn about it too, and so does the order dialog. Toggle the outlines with the **Knobs and nuts** button in the Display tab; the exports leave them out. The part catalog and the sources of its numbers are in `src/lib/parts.ts`.
+- **Slider** places a slide pot or a slide switch: the slot of its lever and two screw holes, on the axis of its travel. New ones stand upright; turn them 90° to lay them down. The slide pots repeat the slot of the Bourns PTL housing, since no datasheet gives a panel cut-out. Uncheck **Screw holes** for a slider held by its circuit board.
+- The canvas outlines the knob, nut, or washer of each part, and what the cap of a slide pot covers over its travel, dashed in the element's color, and in red when it runs into another component: two knobs too close together, or a knob over an LED. The properties of the element warn about it too, and so does the order dialog. Toggle the outlines with the **Knobs and nuts** button in the Display tab; the exports leave them out. The part catalog and the sources of its numbers are in `src/lib/parts.ts`.
 - Drag the handles around the selected element to resize it: round holes grow around their center, other shapes keep the opposite side in place, and text scales its font size. Sizes snap to 0.5 mm steps unless `Shift` is held.
 - Switch the render area between the **2D**, **3D**, and **2D and 3D side by side** views with the buttons above it; the choice is remembered. In 3D, drag to rotate, right-drag to pan, and scroll to zoom. **Reset view** reframes both views. The 3D view shows the STL geometry at the thickness set in the STL export dialog (2 mm by default): cut-outs, mounting holes, text and SVG relief on the front, and inserts on the back. Complex SVG artwork refreshes the 3D view once edits pause, so dragging in 2D stays smooth.
 - Panels print in two colors: the panel color for the body, and the design color for every text and SVG pattern, raised on the front. Text and patterns share one relief, set from the properties of either (**Relief**: thickness, and how deep it sinks into the panel so both colors bond); they are cut away over cut-outs.
 - Place **Text** from the palette, then set its content, **Font**, size, and **Color** (the design color, which also applies to every SVG pattern) in the properties. The five fonts are bold or technical faces that print well at small sizes; a warning appears when text is likely too small to print (under 6 pt, or strokes under about 0.4 mm) or uses characters its font lacks. The canvas, PNG, SVG, and STL draw the same outlines, and the SVG export turns text into paths.
 - Over an SVG pattern, text either clears the pattern around it (**Clear the pattern around the text**, with a **Clearance** in mm, 1 mm by default) or merges into it at the same height (**Merge into the pattern**), even where that makes it harder to read.
+- The arrow keys move the selection by 1 mm, or by 0.1 mm with `Shift`. With several elements selected, the **Copy, align & pattern** box lines them up by an edge or by their centers, and spaces them evenly; a single one centers on the panel.
+- On a touch screen, pinch to zoom and drag with two fingers to move the view. The buttons above the canvas undo, redo and reset the view.
 - Keep `Shift` pressed to temporarily disable snapping, `Esc` to cancel placement, `⌘/Ctrl + Z` and `⌘/Ctrl + Shift + Z` for undo/redo.
 - Shift-click elements or drag a marquee on the canvas to build a multi-selection, then drag anywhere on the canvas to move the entire group or press Delete to remove it in one go.
-- Copy, cut, paste and duplicate elements with `⌘/Ctrl + C`, `X`, `V` and `D`, from the **Copy, mirror & pattern** box at the top of the properties, or from the menu a right click on an element opens. **Mirror**, **Rectangular pattern** and **Circular pattern** work like Fusion's commands: the result shows on the canvas as you go, you click the mirror line or the center of the circle on the panel (it snaps to the middle of the panel and to other elements), drag the arrows to set the spacing or the diameter, and press **OK** (or Enter) to apply, in one undo step.
+- Copy, cut, paste and duplicate elements with `⌘/Ctrl + C`, `X`, `V` and `D`, from the **Copy, align & pattern** box at the top of the properties, or from the menu a right click on an element opens. **Mirror**, **Rectangular pattern** and **Circular pattern** work like Fusion's commands: the result shows on the canvas as you go, you click the mirror line or the center of the circle on the panel (it snaps to the middle of the panel and to other elements), drag the arrows to set the spacing or the diameter, and press **OK** (or Enter) to apply, in one undo step.
 - A click on the canvas picks what you see under the pointer, even under a bigger element: cut-outs first, as they show through texts and SVG patterns, then the smallest element. An SVG pattern that covers the panel is selected wherever nothing else is, and elements placed from the palette land on patterns and texts instead of selecting them.
-- Save named projects to the browser, export/import JSON for backups, render the canvas as PNG/SVG, export KiCad Edge.Cuts, or export a clean STL: choose STL in the export dropdown, set thickness in mm, and use the live 3D preview to inspect the mesh before downloading.
+- Save named projects to the browser, export/import JSON for backups, render the canvas as PNG/SVG, export a DXF, a drilling table or a KiCad board, or export a clean STL: choose STL in the export dropdown, set thickness in mm, and use the live 3D preview to inspect the mesh before downloading.
 
 ## Ordering a print on Etsy (optional)
 
@@ -195,12 +201,23 @@ Sharing uses the Blob store the orders use. Add a rate limit on `/api/share` in 
 Firewall, as for `/api/order`: every share costs Blob operations, which the Hobby plan caps each
 month.
 
-## KiCad Edge.Cuts export
+## KiCad export
 
-- Open the export dropdown and pick either **KiCad Edge SVG** (minimal Edge.Cuts-only SVG) or **KiCad PCB** (minimal `.kicad_pcb` with Edge.Cuts lines).
+- Open the export dropdown and pick either **KiCad Edge SVG** (minimal Edge.Cuts-only SVG) or **KiCad PCB** (minimal `.kicad_pcb` with Edge.Cuts lines, and the design on F.Silkscreen).
 - The SVG is ready for KiCad via `File → Import Graphics → Edge.Cuts`.
-- The `.kicad_pcb` contains only Edge.Cuts `gr_line` geometry (outline, circular holes approximated with 32 segments, rectangular cutouts). No copper or silkscreen is added.
+- The `.kicad_pcb` holds the outline and the cut-outs on Edge.Cuts, and the texts and SVG patterns as filled polygons on F.Silkscreen, cleared around the cut-outs. No copper is added.
 - Cut-outs that overlap each other or cross the panel edge are merged into a single outline, as in the STL, because KiCad rejects crossing Edge.Cuts lines. The merged outline is a polygon; the other cut-outs keep their own shapes. The SVG export and the canvas merge them the same way, so their overlaps stay open.
+
+## DXF and drilling table
+
+- **DXF** (`src/lib/exportDxf.ts`) writes a DXF R12 file in millimeters, with the origin at the
+  bottom left corner of the panel: the panel on the `OUTLINE` layer, its cut-outs on `CUTOUTS`.
+  Cut-outs that overlap are merged, as in the KiCad export.
+- **Drilling table** (`src/lib/drillingTable.ts`) writes a CSV with one row per hole: its name in
+  the Components list, its shape, its center measured from the top left corner of the front, and its
+  size, in millimeters. Cut-outs that overlap keep a row each, since they are drilled one by one.
+
+Both leave the texts and patterns out, and hidden components, as every export does.
 
 ## Contributing
 

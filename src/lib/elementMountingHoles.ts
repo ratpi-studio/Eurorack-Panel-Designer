@@ -24,6 +24,11 @@ function getElementExtent(element: PanelElement): number | null {
   }
 }
 
+/** Whether holes can be drilled around an element: not around texts, patterns or sliders. */
+export function canHaveMountingHoles(element: PanelElement): boolean {
+  return getElementExtent(element) !== null;
+}
+
 export function computeElementMountingHoles(
   elements: PanelElement[],
   config: ElementMountingHoleConfig,

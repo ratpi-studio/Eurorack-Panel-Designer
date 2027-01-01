@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.21.0 - 2026-12-31
+
+- New **Slider** element, for slide pots and slide switches: a slot for the lever and the two screw holes past its ends, which move and turn together. The Part menu has slide pots of 20, 30, 45 and 60 mm of travel (Bourns PTL and PTA, Alpha) and SPDT and DPDT slide switches (E-Switch 500, the size of the Salecom TS-13 and TS-11). The canvas outlines what the cap covers over its travel, in red where it runs into another component. Turn the screw holes off for sliders held by their circuit board.
+- New **DXF** export, for laser cutters and CNC routers: the outline of the panel and its cut-outs in millimeters, on two layers.
+- New **drilling table** export (CSV): the position and size of every hole, from the top left corner of the panel.
+- The **KiCad PCB** export puts the texts and SVG patterns on the front silkscreen.
+- New blank panel templates for **1U** (Intellijel and Pulp Logic), at /eurorack-1u-panel-templates/, and for **Kosmo**, at /kosmo-panel-templates/, with the same files and the same **Open** link as the 3U ones.
+- Align elements by their edges or their centers, space them evenly, or center one on the panel, from the **Copy, align & pattern** box. The arrow keys move the selection by 1 mm, or 0.1 mm with `Shift`.
+- The canvas takes the whole height of the window, under a thinner header. The keyboard shortcuts now open from a button above it, next to new undo, redo and reset view buttons.
+- The editor is now set in Geist, the font of the reference pages.
+- On touch screens, pinch to zoom and drag with two fingers to move the view.
+- Share a design by link, from the share button of the project panel. This has been available since October 2026 and was missing from this list. The Terms of use now say what a shared link stores.
+- Fixed: Delete and Backspace removed the selected element behind an open dialog, Escape did not close the order dialog, and dragging the bottom clearance line quickly moved the top one.
+
 ## 0.20.2 - 2026-12-30
 
 - The editor records counts for key actions and measures how long exports take. The Terms of use describe the usage metrics sent to Sentry.

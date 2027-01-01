@@ -88,13 +88,15 @@ exports, and panels or other objects made from them, may not be sold.
 - Real parts with the hole their datasheet calls for: Thonkiconn jacks (6 mm), Switchcraft (9.53 mm)
   and Rean (10 mm) 1/4 in jacks, Johnson (8.33 mm) and Tayda (8 mm) 4 mm banana sockets, Alpha 9 mm
   pots and Bourns PEC11R encoders (7 mm), Dailywell sub-mini (5 mm) and mini (6.35 mm) toggles,
-  3 mm and 5 mm LEDs. Knobs, nuts and washers are outlined, in red where they collide. New jacks
+  slide pots of 20 to 60 mm of travel and slide switches, with their slot and screw holes, 3 mm
+  and 5 mm LEDs. Knobs, slider caps, nuts and washers are outlined, in red where they collide. New jacks
   on a Kosmo panel start as 1/4 in jacks.
 - Mounting holes generated on the rail grid: first column 7.5 mm from the left edge, rows 3 mm from
   the top and bottom, 3.4 mm across. Kosmo panels take one column 3 mm from each side.
 - Text in five bundled fonts and SVG patterns, raised on the front for a two-colour 3D print.
 - Live 3D preview of the panel as it will be exported.
-- Exports: STL, SVG, PNG, JSON, and KiCad Edge.Cuts as SVG or .kicad_pcb.
+- Exports: STL, SVG, PNG, JSON, DXF outlines for laser cutters and CNC routers, a drilling table
+  as CSV, and KiCad: Edge.Cuts as SVG, or a .kicad_pcb with the texts on its silkscreen.
 
 ## Tools
 
@@ -106,7 +108,8 @@ ${pageList(pages, "reference")}
 
 ## Blank panel templates
 
-Each width has an SVG outline, an STL and a KiCad board outline to download, free for personal use.
+3U from 1 to 42 HP, 1U (Intellijel and Pulp Logic) and Kosmo. Each width has an SVG outline, an STL
+and a KiCad board outline to download, free for personal use.
 
 ${pageList(pages, "templates")}
 

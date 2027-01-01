@@ -6,7 +6,11 @@ import { IconButton } from "@components/IconButton/IconButton";
 import { iconLabelProps } from "@components/Tooltip/TooltipLayer";
 import { useI18n } from "@i18n/I18nContext";
 import { elementTypeColors } from "@lib/canvas/palette";
-import { describeComponents, type ComponentListItem } from "@lib/componentList";
+import {
+  describeComponents,
+  getElementTypeLabels,
+  type ComponentListItem,
+} from "@lib/componentList";
 import { PanelElementType, type PanelElement } from "@lib/panelTypes";
 
 import * as styles from "./ComponentList.css";
@@ -29,13 +33,7 @@ const ICON_SIZE_PX = 18;
 /** Localized names of the element types, as the palette shows them. */
 export function useElementTypeLabels(): Record<PanelElementType, string> {
   const t = useI18n();
-  return React.useMemo(
-    () =>
-      Object.fromEntries(
-        Object.values(PanelElementType).map((type) => [type, t.palette.items[type]?.label ?? type]),
-      ) as Record<PanelElementType, string>,
-    [t],
-  );
+  return React.useMemo(() => getElementTypeLabels(t.palette.items), [t]);
 }
 
 /** Every placed element, to select, hide, lock, rename or delete it. */

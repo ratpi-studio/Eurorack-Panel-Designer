@@ -29,6 +29,7 @@ import {
 
 import { DesignReliefFields } from "./DesignReliefFields";
 import * as styles from "./ElementProperties.css";
+import { SliderFields } from "./SliderFields";
 
 interface ElementPropertiesProps {
   element: PanelElement | null;
@@ -407,6 +408,9 @@ export function ElementProperties({
               ))}
             </select>
           </label>
+        ) : null}
+        {element.type === PanelElementType.Slider ? (
+          <SliderFields properties={element.properties} onChange={onChangeProperties} />
         ) : null}
         {crowded ? (
           <ul className={styles.warnings} role="status">

@@ -1,6 +1,6 @@
 import { globalFontFace } from "@vanilla-extract/css";
 
-import { LATIN_UNICODE_RANGE, UI_FONTS } from "./fonts";
+import { LATIN_UNICODE_RANGE, UI_FONTS } from "./uiFonts";
 
 for (const font of UI_FONTS) {
   globalFontFace(font.family, {

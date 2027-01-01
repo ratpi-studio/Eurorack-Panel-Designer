@@ -84,7 +84,7 @@ export async function buildPanelPngDataUrl(
     panelSizeMm,
     zoom: 1,
     pan: { x: 0, y: 0 },
-    paddingPx: 0,
+    paddingPx: { x: 0, y: 0 },
   });
 
   const derived = deriveExportPaletteFromModel(model);

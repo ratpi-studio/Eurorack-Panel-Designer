@@ -8,7 +8,12 @@ import {
   resizeElementFromHandle,
 } from "@lib/canvas/elementHandles";
 import { findPatternHandleAtPoint } from "@lib/canvas/patternOverlay";
-import { projectPanelPoint, screenPointToPanel, type CanvasTransform } from "@lib/canvas/transform";
+import {
+  computeAnchoredPan,
+  projectPanelPoint,
+  screenPointToPanel,
+  type CanvasTransform,
+} from "@lib/canvas/transform";
 import { type ClearanceLines } from "@lib/clearance";
 import { snapPointToGrid } from "@lib/grid";
 import {
@@ -100,8 +105,20 @@ type ElementResizeInteractionState = {
   historyPushed: boolean;
 };
 
+/** Two fingers on the canvas: how far apart they started, and the point of the panel between them. */
+interface PinchState {
+  anchorMm: Vector2;
+  distancePx: number;
+  zoom: number;
+  scale: number;
+}
+
+/** What a press does where it lands, without dragging anything. */
+type TapAction = "calibration" | "pattern" | "placement";
+
 type PointerMode =
   | "idle"
+  | "pinch"
   | "pan"
   | "click"
   | "move"
@@ -209,6 +226,8 @@ interface CanvasPointerOptions {
 
 // A right click that moves less than this opens the menu; more pans the view.
 const CONTEXT_MENU_MAX_MOVE_PX = 4;
+// A finger never holds still: it only drags once it has moved this far.
+const TOUCH_SLOP_PX = 6;
 
 function cloneReferenceImage(image: ReferenceImage): ReferenceImage {
   return {
@@ -355,7 +374,13 @@ export function useCanvasPointer({
   const panStartRef = React.useRef<Vector2 | null>(null);
   const moveStateRef = React.useRef<MoveState | null>(null);
   const patternHandleRef = React.useRef<PatternHandleId | null>(null);
+  const clearanceLineRef = React.useRef<"top" | "bottom" | null>(null);
   const panButtonRef = React.useRef<number | null>(null);
+  // Fingers on the canvas, by pointer id: two of them move and zoom the view.
+  const touchesRef = React.useRef(new Map<number, Vector2>());
+  const pinchRef = React.useRef<PinchState | null>(null);
+  const isTouchDragRef = React.useRef(false);
+  const tapActionRef = React.useRef<TapAction | null>(null);
   const [activePatternHandle, setActivePatternHandle] = React.useState<PatternHandleId | null>(
     null,
   );
@@ -525,17 +550,16 @@ export function useCanvasPointer({
         return;
       }
 
-      const baseScale = transform.scale / zoom;
-      const nextScale = baseScale * nextZoom;
-      const nextPanelWidthPx = model.dimensions.widthMm * nextScale;
-      const nextPanelHeightPx = model.dimensions.heightMm * nextScale;
-      const nextPan = {
-        x: pointerPx.x - pointerPanel.x * nextScale - (canvasSize.x - nextPanelWidthPx) / 2,
-        y: pointerPx.y - pointerPanel.y * nextScale - (canvasSize.y - nextPanelHeightPx) / 2,
-      };
-
       onZoomChange(nextZoom);
-      onPanChange(nextPan);
+      onPanChange(
+        computeAnchoredPan({
+          anchorMm: pointerPanel,
+          anchorPx: pointerPx,
+          scale: (transform.scale / zoom) * nextZoom,
+          canvasSizePx: { x: canvasSize.x, y: canvasSize.y },
+          panelSizeMm: { x: model.dimensions.widthMm, y: model.dimensions.heightMm },
+        }),
+      );
     };
 
     const listener = (event: WheelEvent) => handleWheel(event);
@@ -683,6 +707,96 @@ export function useCanvasPointer({
 
   const isSnapActive = displayOptions.snapToGrid && !snapOverridden;
 
+  /** Ends whatever the pointer was doing. */
+  const resetInteraction = () => {
+    if (pointerModeRef.current === "clearance") {
+      onClearanceLineDragEnd();
+    }
+    pointerModeRef.current = "idle";
+    pointerStartRef.current = null;
+    panStartRef.current = null;
+    panButtonRef.current = null;
+    pinchRef.current = null;
+    tapActionRef.current = null;
+    patternHandleRef.current = null;
+    clearanceLineRef.current = null;
+    moveStateRef.current = null;
+    referenceInteractionRef.current = null;
+    svgArtworkInteractionRef.current = null;
+    elementResizeRef.current = null;
+    setSelectionRect(null);
+    selectionModeRef.current = "replace";
+    setIsPanning(false);
+    setIsHoveringInteractive(false);
+    setCanvasCursor(DEFAULT_CANVAS_CURSOR);
+    onMoveEnd?.();
+  };
+
+  const readPinch = (canvas: HTMLCanvasElement) => {
+    const [first, second] = [...touchesRef.current.values()];
+    if (!first || !second) {
+      return null;
+    }
+    const rect = canvas.getBoundingClientRect();
+    return {
+      centerPx: {
+        x: (first.x + second.x) / 2 - rect.left,
+        y: (first.y + second.y) / 2 - rect.top,
+      },
+      distancePx: Math.max(Math.hypot(second.x - first.x, second.y - first.y), 1),
+    };
+  };
+
+  /** A second finger ends what the first one started, and takes the view. */
+  const startPinch = (canvas: HTMLCanvasElement) => {
+    resetInteraction();
+    setPointerPanelPos(null);
+    setActivePatternHandle(null);
+    pointerModeRef.current = "pinch";
+    const pinch = readPinch(canvas);
+    const anchorMm = pinch && screenPointToPanel(pinch.centerPx, transform);
+    if (pinch && anchorMm) {
+      pinchRef.current = {
+        anchorMm,
+        distancePx: pinch.distancePx,
+        zoom,
+        scale: transform.scale,
+      };
+    }
+  };
+
+  const movePinch = (canvas: HTMLCanvasElement) => {
+    const start = pinchRef.current;
+    const pinch = readPinch(canvas);
+    if (!start || !pinch) {
+      return;
+    }
+    const nextZoom = clampZoom((start.zoom * pinch.distancePx) / start.distancePx);
+    onZoomChange(nextZoom);
+    onPanChange(
+      computeAnchoredPan({
+        anchorMm: start.anchorMm,
+        anchorPx: pinch.centerPx,
+        scale: (start.scale / start.zoom) * nextZoom,
+        canvasSizePx: canvasSize,
+        panelSizeMm: { x: model.dimensions.widthMm, y: model.dimensions.heightMm },
+      }),
+    );
+  };
+
+  const runTapAction = (action: TapAction, pointPanel: Vector2) => {
+    if (action === "calibration") {
+      // Points are picked where the image shows them, never snapped to the grid.
+      onPickCalibrationPoint(pointPanel);
+    } else if (action === "pattern") {
+      pattern?.onPick(pointPanel, isSnapActive);
+    } else if (placementType) {
+      const snappedPoint = maybeSnap(pointPanel);
+      onClearMountingHoleSelection();
+      onSelectElement(onPlaceElement(placementType, snappedPoint));
+    }
+  };
+
   const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     event.stopPropagation();
 
@@ -692,6 +806,16 @@ export function useCanvasPointer({
     }
 
     canvas.setPointerCapture(event.pointerId);
+
+    const isTouch = event.pointerType === "touch";
+    if (isTouch) {
+      touchesRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      isTouchDragRef.current = false;
+      if (touchesRef.current.size > 1) {
+        startPinch(canvas);
+        return;
+      }
+    }
 
     const additiveModifier = event.shiftKey || event.metaKey || event.ctrlKey;
     const shouldPan = event.button === 1 || event.button === 2 || event.altKey;
@@ -718,10 +842,19 @@ export function useCanvasPointer({
       return;
     }
 
-    // Points are picked where the image shows them, never snapped to the grid.
-    if (referenceCalibrationPoints) {
+    // A mouse acts as it presses. A finger waits until it lifts: a second one may follow to zoom.
+    const pressTapAction = (action: TapAction) => {
       pointerModeRef.current = "idle";
-      onPickCalibrationPoint(pointPanel);
+      if (isTouch) {
+        tapActionRef.current = action;
+        setPointerPanelPos(pointPanel);
+        return;
+      }
+      runTapAction(action, pointPanel);
+    };
+
+    if (referenceCalibrationPoints) {
+      pressTapAction("calibration");
       return;
     }
 
@@ -735,8 +868,7 @@ export function useCanvasPointer({
         return;
       }
       if (pattern.awaitingReference) {
-        pointerModeRef.current = "idle";
-        pattern.onPick(pointPanel, isSnapActive);
+        pressTapAction("pattern");
         return;
       }
     }
@@ -924,18 +1056,18 @@ export function useCanvasPointer({
     const clearanceHit = findClearanceLineAtPoint(pointPanel, clearanceLines);
     if (clearanceHit) {
       pointerModeRef.current = "clearance";
+      clearanceLineRef.current = clearanceHit;
       onClearanceLineDragStart();
-      onClearanceLineChange(clearanceHit, pointPanel.y);
+      // A finger that only taps, or starts a pinch, leaves the line where it is.
+      if (!isTouch) {
+        onClearanceLineChange(clearanceHit, pointPanel.y);
+      }
       setCanvasCursor("ns-resize");
       return;
     }
 
     if (placementType) {
-      const snappedPoint = maybeSnap(pointPanel);
-      onClearMountingHoleSelection();
-      const newId = onPlaceElement(placementType, snappedPoint);
-      onSelectElement(newId);
-      pointerModeRef.current = "idle";
+      pressTapAction("placement");
       setCanvasCursor(DEFAULT_CANVAS_CURSOR);
       return;
     }
@@ -953,6 +1085,21 @@ export function useCanvasPointer({
     const canvas = canvasRef.current;
     if (!canvas) {
       return;
+    }
+
+    if (touchesRef.current.has(event.pointerId)) {
+      touchesRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointerModeRef.current === "pinch") {
+        movePinch(canvas);
+        return;
+      }
+      if (!isTouchDragRef.current && !tapActionRef.current && pointerStartRef.current) {
+        const { x, y } = pointerStartRef.current;
+        if (Math.hypot(event.clientX - x, event.clientY - y) < TOUCH_SLOP_PX) {
+          return;
+        }
+        isTouchDragRef.current = true;
+      }
     }
 
     if (pointerModeRef.current === "pan") {
@@ -991,8 +1138,10 @@ export function useCanvasPointer({
       if (!pointPanel) {
         return;
       }
-      const activeLine = findClearanceLineAtPoint(pointPanel, clearanceLines) ?? "top";
-      onClearanceLineChange(activeLine, pointPanel.y);
+      // The line picked at the start: a fast drag gets ahead of it, out of its reach.
+      if (clearanceLineRef.current) {
+        onClearanceLineChange(clearanceLineRef.current, pointPanel.y);
+      }
       setPointerPanelPos(pointPanel);
       return;
     }
@@ -1186,6 +1335,28 @@ export function useCanvasPointer({
 
     const canvas = canvasRef.current;
 
+    touchesRef.current.delete(event.pointerId);
+    if (pointerModeRef.current === "pinch") {
+      // The view stays put while the last finger lifts, instead of that finger dragging something.
+      if (canvas && touchesRef.current.size > 1) {
+        startPinch(canvas);
+      } else if (touchesRef.current.size === 0) {
+        resetInteraction();
+      }
+      return;
+    }
+
+    if (tapActionRef.current && canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const pointPanel = screenPointToPanel(
+        { x: event.clientX - rect.left, y: event.clientY - rect.top },
+        transform,
+      );
+      if (pointPanel) {
+        runTapAction(tapActionRef.current, pointPanel);
+      }
+    }
+
     if (pointerModeRef.current === "marquee" && selectionRect) {
       const bounds = {
         minX: Math.min(selectionRect.start.x, selectionRect.end.x),
@@ -1245,10 +1416,6 @@ export function useCanvasPointer({
       }
     }
 
-    if (pointerModeRef.current === "clearance") {
-      onClearanceLineDragEnd();
-    }
-
     // A right click that stayed put opens the menu of what is under it.
     if (
       pointerModeRef.current === "pan" &&
@@ -1279,22 +1446,8 @@ export function useCanvasPointer({
       });
     }
 
-    pointerModeRef.current = "idle";
-    pointerStartRef.current = null;
-    panStartRef.current = null;
-    panButtonRef.current = null;
-    patternHandleRef.current = null;
-    moveStateRef.current = null;
-    referenceInteractionRef.current = null;
-    svgArtworkInteractionRef.current = null;
-    elementResizeRef.current = null;
-    setSelectionRect(null);
-    selectionModeRef.current = "replace";
+    resetInteraction();
     setPointerPanelPos(null);
-    setIsPanning(false);
-    setIsHoveringInteractive(false);
-    setCanvasCursor(DEFAULT_CANVAS_CURSOR);
-    onMoveEnd?.();
 
     if (canvas) {
       canvas.releasePointerCapture(event.pointerId);
@@ -1312,22 +1465,13 @@ export function useCanvasPointer({
   const handlePointerLeave = (event: React.PointerEvent<HTMLCanvasElement>) => {
     event.stopPropagation();
 
-    pointerModeRef.current = "idle";
-    pointerStartRef.current = null;
-    panStartRef.current = null;
-    panButtonRef.current = null;
-    patternHandleRef.current = null;
+    // A finger also leaves as it lifts, or when the browser takes it over.
+    touchesRef.current.delete(event.pointerId);
+    if (pointerModeRef.current === "pinch" && touchesRef.current.size > 0) {
+      return;
+    }
     setActivePatternHandle(null);
-    moveStateRef.current = null;
-    referenceInteractionRef.current = null;
-    svgArtworkInteractionRef.current = null;
-    elementResizeRef.current = null;
-    setSelectionRect(null);
-    selectionModeRef.current = "replace";
-    setIsPanning(false);
-    setIsHoveringInteractive(false);
-    setCanvasCursor(DEFAULT_CANVAS_CURSOR);
-    onMoveEnd?.();
+    resetInteraction();
   };
 
   const handleContextMenu = (event: React.MouseEvent<HTMLCanvasElement>) => {

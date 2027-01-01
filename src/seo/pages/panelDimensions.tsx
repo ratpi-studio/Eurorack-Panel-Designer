@@ -194,7 +194,8 @@ function Body() {
           <ul>
             <li>
               Panels are {mm(kosmo.heightMm, 0)} mm high and a multiple of {kosmoStepCm} cm wide:{" "}
-              {kosmoWidths.join(", ")} mm and up, cut at the full width.
+              {kosmoWidths.join(", ")} mm and up, cut at the full width. The{" "}
+              <a href={PAGE_PATHS.templatesKosmo}>Kosmo templates</a> are ready to download.
             </li>
             <li>
               Mounting holes sit {kosmo.holeOffsetYMm} mm from the top and bottom and{" "}

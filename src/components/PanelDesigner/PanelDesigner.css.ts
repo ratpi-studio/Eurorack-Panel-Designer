@@ -2,17 +2,21 @@ import { globalStyle, style, styleVariants } from "@vanilla-extract/css";
 
 import { vars } from "@styles/theme.css";
 
-const headerActionHeight = "36px";
+const headerActionHeight = "32px";
+const phoneHeaderActionHeight = "30px";
 const headerActionBorderRadius = "999px";
 const headerActionPadding = `0 ${vars.spacing.md}`;
+// The header is one thin row, to leave the height to the canvas. On phones the logo and the links
+// shrink to share it.
+const phone = "screen and (max-width: 480px)";
 
 export const page = style({
   flex: 1,
   minHeight: 0,
   height: "100%",
   overflow: "hidden",
-  padding: vars.spacing.lg,
-  gap: vars.spacing.lg,
+  padding: `${vars.spacing.sm} ${vars.spacing.lg} ${vars.spacing.lg}`,
+  gap: vars.spacing.sm,
   display: "flex",
   flexDirection: "column",
 });
@@ -32,12 +36,22 @@ export const headerTop = style({
   justifyContent: "space-between",
   flexWrap: "wrap",
   gap: vars.spacing.md,
+  "@media": {
+    [phone]: {
+      gap: vars.spacing.xs,
+    },
+  },
 });
 
 export const logo = style({
-  width: "280px",
-  maxWidth: "100%",
-  height: "56px",
+  display: "block",
+  width: "auto",
+  height: "40px",
+  "@media": {
+    [phone]: {
+      height: "32px",
+    },
+  },
 });
 
 // Header links that only show an icon are round.
@@ -60,6 +74,12 @@ export const githubLink = style({
       backgroundColor: "#101c33",
     },
   },
+  "@media": {
+    [phone]: {
+      width: phoneHeaderActionHeight,
+      height: phoneHeaderActionHeight,
+    },
+  },
 });
 
 export const githubIcon = style({
@@ -73,6 +93,11 @@ export const headerActions = style({
   justifyContent: "flex-end",
   flexWrap: "wrap",
   gap: vars.spacing.sm,
+  "@media": {
+    [phone]: {
+      gap: vars.spacing.xs,
+    },
+  },
 });
 
 export const supportLink = style({
@@ -92,11 +117,22 @@ export const supportLink = style({
       backgroundColor: "#101c33",
     },
   },
+  "@media": {
+    [phone]: {
+      height: phoneHeaderActionHeight,
+      padding: 0,
+    },
+  },
 });
 
 export const supportImage = style({
-  height: "36px",
+  height: "32px",
   width: "auto",
+  "@media": {
+    [phone]: {
+      height: "22px",
+    },
+  },
 });
 
 export const etsyLink = style({
@@ -121,6 +157,13 @@ export const etsyLink = style({
       borderColor: "#d9561d",
     },
   },
+  "@media": {
+    [phone]: {
+      width: phoneHeaderActionHeight,
+      height: phoneHeaderActionHeight,
+      padding: 0,
+    },
+  },
 });
 
 export const etsyWordmark = style({
@@ -129,6 +172,11 @@ export const etsyWordmark = style({
   fontWeight: 700,
   lineHeight: 1,
   letterSpacing: "0",
+  "@media": {
+    [phone]: {
+      display: "none",
+    },
+  },
 });
 
 export const card = style({
@@ -288,6 +336,12 @@ export const changelogButton = style({
   selectors: {
     "&:hover": {
       backgroundColor: "#101c33",
+    },
+  },
+  "@media": {
+    [phone]: {
+      width: phoneHeaderActionHeight,
+      height: phoneHeaderActionHeight,
     },
   },
 });
@@ -471,6 +525,7 @@ export const canvasSection = style({
   overflow: "hidden",
   display: "grid",
   gridTemplateColumns: "minmax(260px, 320px) 1fr minmax(260px, 320px)",
+  gridTemplateRows: "minmax(0, 1fr)",
   gap: vars.spacing.md,
   alignItems: "start",
 });
@@ -479,7 +534,8 @@ export const canvasSectionCompact = style({
   flex: 1,
   minHeight: 0,
   display: "grid",
-  gridTemplateColumns: "1fr",
+  gridTemplateColumns: "minmax(0, 1fr)",
+  gridTemplateRows: "minmax(0, 1fr)",
   gap: vars.spacing.md,
   alignItems: "start",
   position: "relative",
@@ -497,7 +553,8 @@ export const leftColumn = style({
 
 export const canvasColumn = style({
   minWidth: 0,
-  maxHeight: "100%",
+  // As tall as the window allows, whatever the side panels hold.
+  alignSelf: "stretch",
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
@@ -516,7 +573,23 @@ export const canvasToolbar = style({
   flexWrap: "wrap",
   gap: vars.spacing.sm,
   width: "100%",
-  maxWidth: "1200px",
+});
+
+// Undo, redo and the view, next to the view switch: touch screens have no shortcut for them.
+export const canvasActions = style({
+  display: "flex",
+  alignItems: "center",
+  gap: vars.spacing.xs,
+});
+
+// The help on shortcuts, out of the way of the screens that have no keyboard.
+export const keyboardOnly = style({
+  display: "contents",
+  "@media": {
+    "(hover: none)": {
+      display: "none",
+    },
+  },
 });
 
 export const viewModeSwitch = style({
@@ -557,11 +630,10 @@ export const viewport = style({
   gridTemplateColumns: "minmax(0, 1fr)",
   gridTemplateRows: "minmax(0, 1fr)",
   gap: vars.spacing.sm,
-  flex: "0 0 auto",
+  // Takes the height the toolbar leaves; short windows scroll the column instead.
+  flex: "1 0 0",
   width: "100%",
-  maxWidth: "1200px",
-  aspectRatio: "5 / 3",
-  minHeight: "432px",
+  minHeight: "320px",
 });
 
 export const viewportSplit = style([
@@ -573,8 +645,7 @@ export const viewportSplit = style([
       "screen and (max-width: 720px)": {
         gridTemplateColumns: "minmax(0, 1fr)",
         gridTemplateRows: "repeat(2, minmax(0, 1fr))",
-        aspectRatio: "auto",
-        minHeight: "720px",
+        minHeight: "520px",
       },
     },
   },
@@ -635,9 +706,14 @@ export const rightColumn = style({
 
 export const drawer = style({
   position: "fixed",
-  top: "72px",
+  top: vars.spacing.md,
   bottom: vars.spacing.md,
   width: "min(360px, calc(100% - 32px))",
+  boxSizing: "border-box",
+  padding: vars.spacing.sm,
+  borderRadius: "12px",
+  border: `1px solid ${vars.color.border}`,
+  backgroundColor: vars.color.background,
   zIndex: 30,
   transform: "translateX(-120%)",
   transition: "transform 200ms ease, opacity 200ms ease",

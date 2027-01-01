@@ -7,6 +7,8 @@
 export const PAGE_PATHS = {
   hpCalculator: "/eurorack-hp-calculator/",
   templates: "/eurorack-panel-templates/",
+  templates1u: "/eurorack-1u-panel-templates/",
+  templatesKosmo: "/kosmo-panel-templates/",
   hpToMm: "/eurorack-hp-to-mm/",
   dimensions: "/eurorack-panel-dimensions/",
   drillSizes: "/eurorack-drill-sizes/",
@@ -33,6 +35,17 @@ export const TEMPLATE_PAGE_WIDTHS_HP: readonly number[] = [
   1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28, 32, 42,
 ];
 
+/** Widths of the Intellijel 1U templates, in HP: the ones 3U panels have a page for. */
+export const INTELLIJEL_TEMPLATE_WIDTHS_HP = TEMPLATE_PAGE_WIDTHS_HP;
+
+/** Widths of the Pulp Logic templates, in HP: tiles come in multiples of 6 HP. */
+export const PULP_LOGIC_TEMPLATE_WIDTHS_HP: readonly number[] = [6, 12, 18, 24, 30, 36, 42];
+
+/** Widths of the Kosmo templates, in millimeters: panels come in steps of 2.5 cm. */
+export const KOSMO_TEMPLATE_WIDTHS_MM: readonly number[] = [
+  25, 50, 75, 100, 125, 150, 175, 200, 225, 250,
+];
+
 /** The files of a template: an SVG outline, an STL to print, and a KiCad board outline. */
 export const TEMPLATE_FILE_EXTENSIONS = ["svg", "stl", "kicad_pcb"] as const;
 export type TemplateFileExtension = (typeof TEMPLATE_FILE_EXTENSIONS)[number];
@@ -46,6 +59,21 @@ export function templateFilePath(widthHp: number, extension: TemplateFileExtensi
   return `${PAGE_PATHS.templates}eurorack-blank-panel-${widthHp}hp.${extension}`;
 }
 
+/** Where an Intellijel 1U template file is published. */
+export function intellijelFilePath(widthHp: number, extension: TemplateFileExtension): string {
+  return `${PAGE_PATHS.templates1u}intellijel-1u-blank-panel-${widthHp}hp.${extension}`;
+}
+
+/** Where a Pulp Logic 1U template file is published. */
+export function pulpLogicFilePath(widthHp: number, extension: TemplateFileExtension): string {
+  return `${PAGE_PATHS.templates1u}pulp-logic-1u-blank-tile-${widthHp}hp.${extension}`;
+}
+
+/** Where a Kosmo template file is published. */
+export function kosmoFilePath(widthMm: number, extension: TemplateFileExtension): string {
+  return `${PAGE_PATHS.templatesKosmo}kosmo-blank-panel-${widthMm}mm.${extension}`;
+}
+
 /** Every page the build renders: the ones above, and a page per template width. */
 export const ALL_PAGE_PATHS: readonly string[] = [
   ...Object.values(PAGE_PATHS),
@@ -53,8 +81,17 @@ export const ALL_PAGE_PATHS: readonly string[] = [
 ];
 
 /** Every template file the build writes, by the path it is published at. */
-export const TEMPLATE_FILE_PATHS: readonly string[] = TEMPLATE_WIDTHS_HP.flatMap((widthHp) =>
-  TEMPLATE_FILE_EXTENSIONS.map((extension) => templateFilePath(widthHp, extension)),
+export const TEMPLATE_FILE_PATHS: readonly string[] = (
+  [
+    [TEMPLATE_WIDTHS_HP, templateFilePath],
+    [INTELLIJEL_TEMPLATE_WIDTHS_HP, intellijelFilePath],
+    [PULP_LOGIC_TEMPLATE_WIDTHS_HP, pulpLogicFilePath],
+    [KOSMO_TEMPLATE_WIDTHS_MM, kosmoFilePath],
+  ] as const
+).flatMap(([widths, filePath]) =>
+  widths.flatMap((width) =>
+    TEMPLATE_FILE_EXTENSIONS.map((extension) => filePath(width, extension)),
+  ),
 );
 
 export const SITE_FILE_NAMES = ["sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt"] as const;

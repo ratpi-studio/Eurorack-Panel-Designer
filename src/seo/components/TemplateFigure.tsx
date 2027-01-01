@@ -4,18 +4,19 @@ import { PanelPreview } from "../islands/PanelPreview";
 import * as previewStyles from "../islands/PanelPreview.css";
 import { mm } from "../pages/shared";
 import { PAGE_PATHS } from "../paths";
-import type { PanelTemplate } from "../templates";
+import type { BlankTemplate } from "../templates";
 import { ButtonLink } from "./ButtonLink";
 import { link } from "./Prose.css";
 import * as styles from "./TemplateFigure.css";
 
 interface TemplateFigureProps {
-  template: PanelTemplate;
+  template: BlankTemplate;
 }
 
 /** A panel template drawn to scale, with its files to download and the way into the editor. */
 export function TemplateFigure({ template }: TemplateFigureProps) {
-  const { widthHp, widthMm, heightMm, holes, columnXs, files, editorUrl } = template;
+  const { width, format, name, model, widthMm, heightMm, holes, columnXs, files, editorUrl } =
+    template;
   const holeDiameterMm = holes[0]?.diameterMm ?? 0;
 
   return (
@@ -24,7 +25,7 @@ export function TemplateFigure({ template }: TemplateFigureProps) {
         variant="device"
         title="TEMPLATE"
         sub="TO SCALE"
-        meta={`${widthHp} HP · 3U`}
+        meta={`${width.toUpperCase()} · ${format}`}
         footer={
           <span className={styles.footerValue}>
             {mm(widthMm)} × {mm(heightMm)} MM · {holes.length} HOLES · Ø {mm(holeDiameterMm)}
@@ -36,8 +37,8 @@ export function TemplateFigure({ template }: TemplateFigureProps) {
             widthMm={widthMm}
             heightMm={heightMm}
             holes={holes}
-            firstColumnMm={columnXs[0] ?? 0}
-            label={`${widthHp} HP Eurorack blank panel, ${mm(widthMm)} by ${mm(heightMm)} mm, with ${holes.length} mounting holes.`}
+            firstColumnMm={model.format.system === "kosmo" ? null : (columnXs[0] ?? 0)}
+            label={`${name}, ${mm(widthMm)} by ${mm(heightMm)} mm, with ${holes.length} mounting holes.`}
           />
         </div>
       </Panel>

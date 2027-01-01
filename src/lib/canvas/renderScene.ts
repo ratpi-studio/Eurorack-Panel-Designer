@@ -12,6 +12,7 @@ import { collectKnockoutRings } from "@lib/designLayer";
 import { isElementLocked } from "@lib/elementVisibility";
 import { findCrowdedElements, getFrontOutline } from "@lib/elementParts";
 import { createPanelSurfacePath2D } from "@lib/panelSurface";
+import { getSliderScrews } from "@lib/sliderGeometry";
 import { isSvgArtworkElement } from "@lib/svgArtwork";
 import { getLabelTextLayout, type LabelTextLayout } from "@lib/text/textLayout";
 import { PT_TO_MM } from "@lib/units";
@@ -714,6 +715,17 @@ function drawElements(
         );
         break;
       }
+      case PanelElementType.Slider: {
+        const { widthMm, heightMm } = element.properties;
+        drawRectangularElement(context, widthMm, heightMm, transform.scale, style);
+        getSliderScrews(element.properties).forEach((screw) => {
+          context.save();
+          context.translate(screw.center.x * transform.scale, screw.center.y * transform.scale);
+          drawCircularElement(context, screw.diameterMm, transform.scale, style);
+          context.restore();
+        });
+        break;
+      }
       case PanelElementType.Oval: {
         drawOvalElement(context, element, transform.scale, style);
         break;
@@ -768,7 +780,7 @@ function drawGhostElement(
 }
 
 /**
- * Knobs, nuts and washers, dashed in their element's color. The ones that run into another
+ * Knobs, slider caps over their travel, nuts and washers, dashed in their element's color. The ones that run into another
  * element are drawn in red, bare holes included.
  */
 function drawFrontHardware(
@@ -788,8 +800,16 @@ function drawFrontHardware(
 
     const center = projectPanelPoint(outline.center, transform);
     context.save();
+    context.translate(center.x, center.y);
     context.beginPath();
-    context.arc(center.x, center.y, (outline.diameterMm / 2) * transform.scale, 0, Math.PI * 2);
+    if (outline.kind === "round") {
+      context.arc(0, 0, (outline.diameterMm / 2) * transform.scale, 0, Math.PI * 2);
+    } else {
+      const width = outline.widthMm * transform.scale;
+      const height = outline.heightMm * transform.scale;
+      context.rotate((outline.rotationDeg * Math.PI) / 180);
+      context.rect(-width / 2, -height / 2, width, height);
+    }
     if (crowded) {
       context.fillStyle = palette.crowdedHardwareFill;
       context.fill();

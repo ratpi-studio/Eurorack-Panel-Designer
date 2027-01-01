@@ -20,6 +20,7 @@ import {
   type PanelSurfaceInput,
   type SurfaceRing,
 } from "@lib/panelSurface";
+import { getSliderScrews } from "@lib/sliderGeometry";
 import { buildSvgArtworkNestedMarkup, isSvgArtworkElement } from "@lib/svgArtwork";
 import { getTextFontInfo } from "@lib/text/textFonts";
 import { getLabelTextLayout } from "@lib/text/textLayout";
@@ -63,6 +64,17 @@ function elementToSvg(element: PanelElement, stroke: string): string {
       const x = element.positionMm.x - props.widthMm / 2;
       const y = element.positionMm.y - props.heightMm / 2;
       return `<rect x="${x}" y="${y}" width="${props.widthMm}" height="${props.heightMm}" stroke="${stroke}" stroke-width="${strokeWidth}" fill="none"${transform} />`;
+    }
+    case PanelElementType.Slider: {
+      const { x, y } = element.positionMm;
+      const { widthMm, heightMm } = element.properties;
+      const screws = getSliderScrews(element.properties)
+        .map(
+          (screw) =>
+            `<circle cx="${x + screw.center.x}" cy="${y + screw.center.y}" r="${screw.diameterMm / 2}" />`,
+        )
+        .join("");
+      return `<g stroke="${stroke}" stroke-width="${strokeWidth}" fill="none"${transform}><rect x="${x - widthMm / 2}" y="${y - heightMm / 2}" width="${widthMm}" height="${heightMm}" />${screws}</g>`;
     }
     case PanelElementType.Rectangle: {
       const props = element.properties as { widthMm: number; heightMm: number };

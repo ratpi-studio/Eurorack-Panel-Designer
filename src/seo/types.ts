@@ -9,8 +9,9 @@ export interface PageLink {
   label: string;
   /**
    * Tools compute something; references are tables and guides. Legal pages, such as the terms of
-   * use, are only linked from the footer. Template pages, one per panel width, are left out of
-   * the navigation and the footer: the templates page lists them.
+   * use, are only linked from the footer. Template pages, for the 1U and Kosmo formats and one
+   * per 3U panel width, are left out of the navigation and the footer: the templates page links
+   * them.
    */
   group: "tools" | "reference" | "legal" | "templates";
 }

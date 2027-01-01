@@ -19,6 +19,9 @@ interface PanelHistoryApi {
   ) => void;
   undo: () => void;
   redo: () => void;
+  /** Whether there is a step to undo or redo, for the buttons. */
+  canUndo: boolean;
+  canRedo: boolean;
   beginMove: () => void;
   endMove: () => void;
   addElement: (type: PanelElementType, positionMm: Vector2) => string;
@@ -35,6 +38,10 @@ interface PanelHistoryApi {
   removeElements: (elementIds: string[]) => void;
 }
 
+function copyModel(model: PanelModel): PanelModel {
+  return JSON.parse(JSON.stringify(model)) as PanelModel;
+}
+
 export function usePanelHistory(): PanelHistoryApi {
   const setModel = usePanelStore((state) => state.setModel);
   const clearSelection = usePanelStore((state) => state.clearSelection);
@@ -49,55 +56,64 @@ export function usePanelHistory(): PanelHistoryApi {
   const historyRef = React.useRef<PanelModel[]>([]);
   const futureRef = React.useRef<PanelModel[]>([]);
   const moveHistoryPushedRef = React.useRef(false);
+  // The steps live in refs, which do not render: this mirrors what the buttons need of them.
+  const [availability, setAvailability] = React.useState({ canUndo: false, canRedo: false });
 
-  const pushHistory = React.useCallback((model: PanelModel) => {
-    const snapshot = JSON.parse(JSON.stringify(model)) as PanelModel;
-    historyRef.current.push(snapshot);
+  const syncAvailability = React.useCallback(() => {
+    const canUndo = historyRef.current.length > 0;
+    const canRedo = futureRef.current.length > 0;
+    setAvailability((current) =>
+      current.canUndo === canUndo && current.canRedo === canRedo ? current : { canUndo, canRedo },
+    );
+  }, []);
+
+  /** Records the design as it stands, before a change that makes the undone steps obsolete. */
+  const recordStep = React.useCallback(() => {
+    historyRef.current.push(copyModel(usePanelStore.getState().model));
     if (historyRef.current.length > MAX_HISTORY) {
       historyRef.current.shift();
     }
-  }, []);
+    futureRef.current = [];
+    syncAvailability();
+  }, [syncAvailability]);
 
   const clearHistory = React.useCallback(() => {
     historyRef.current = [];
     futureRef.current = [];
-  }, []);
+    syncAvailability();
+  }, [syncAvailability]);
 
   const updateModel = React.useCallback<PanelHistoryApi["updateModel"]>(
     (updater, options) => {
-      const current = usePanelStore.getState().model;
       if (!options?.skipHistory) {
-        pushHistory(current);
-        futureRef.current = [];
+        recordStep();
       }
-      setModel(updater(current));
+      setModel(updater(usePanelStore.getState().model));
     },
-    [pushHistory, setModel],
+    [recordStep, setModel],
   );
 
   const undo = React.useCallback(() => {
     const previous = historyRef.current.pop();
-    const current = usePanelStore.getState().model;
     if (!previous) {
       return;
     }
-    const snapshot = JSON.parse(JSON.stringify(current)) as PanelModel;
-    futureRef.current.push(snapshot);
+    futureRef.current.push(copyModel(usePanelStore.getState().model));
     setModel(previous);
     clearSelection();
-  }, [clearSelection, setModel]);
+    syncAvailability();
+  }, [clearSelection, setModel, syncAvailability]);
 
   const redo = React.useCallback(() => {
     const next = futureRef.current.pop();
-    const current = usePanelStore.getState().model;
     if (!next) {
       return;
     }
-    const snapshot = JSON.parse(JSON.stringify(current)) as PanelModel;
-    historyRef.current.push(snapshot);
+    historyRef.current.push(copyModel(usePanelStore.getState().model));
     setModel(next);
     clearSelection();
-  }, [clearSelection, setModel]);
+    syncAvailability();
+  }, [clearSelection, setModel, syncAvailability]);
 
   const beginMove = React.useCallback(() => {
     moveHistoryPushedRef.current = false;
@@ -109,35 +125,29 @@ export function usePanelHistory(): PanelHistoryApi {
 
   const addElement = React.useCallback<PanelHistoryApi["addElement"]>(
     (type, positionMm) => {
-      const current = usePanelStore.getState().model;
-      pushHistory(current);
-      futureRef.current = [];
+      recordStep();
       return addElementAction(type, positionMm);
     },
-    [addElementAction, pushHistory],
+    [addElementAction, recordStep],
   );
 
   const addPanelElement = React.useCallback<PanelHistoryApi["addPanelElement"]>(
     (element) => {
-      const current = usePanelStore.getState().model;
-      pushHistory(current);
-      futureRef.current = [];
+      recordStep();
       return addPanelElementAction(element);
     },
-    [addPanelElementAction, pushHistory],
+    [addPanelElementAction, recordStep],
   );
 
   const moveElement = React.useCallback<PanelHistoryApi["moveElement"]>(
     (elementId, positionMm) => {
       if (!moveHistoryPushedRef.current) {
-        const current = usePanelStore.getState().model;
-        pushHistory(current);
-        futureRef.current = [];
+        recordStep();
         moveHistoryPushedRef.current = true;
       }
       moveElementAction(elementId, positionMm);
     },
-    [moveElementAction, pushHistory],
+    [moveElementAction, recordStep],
   );
 
   const moveElements = React.useCallback<PanelHistoryApi["moveElements"]>(
@@ -146,46 +156,38 @@ export function usePanelHistory(): PanelHistoryApi {
         return;
       }
       if (!moveHistoryPushedRef.current) {
-        const current = usePanelStore.getState().model;
-        pushHistory(current);
-        futureRef.current = [];
+        recordStep();
         moveHistoryPushedRef.current = true;
       }
       moveElementsAction(updates);
     },
-    [moveElementsAction, pushHistory],
+    [moveElementsAction, recordStep],
   );
 
   const updateElement = React.useCallback<PanelHistoryApi["updateElement"]>(
     (elementId, updater, options) => {
-      const current = usePanelStore.getState().model;
       if (!options?.skipHistory) {
-        pushHistory(current);
-        futureRef.current = [];
+        recordStep();
       }
       updateElementAction(elementId, updater);
     },
-    [pushHistory, updateElementAction],
+    [recordStep, updateElementAction],
   );
 
   const updateElementProperties = React.useCallback<PanelHistoryApi["updateElementProperties"]>(
     (elementId, properties) => {
-      const current = usePanelStore.getState().model;
-      pushHistory(current);
-      futureRef.current = [];
+      recordStep();
       updateElementAction(elementId, (element) => withElementProperties(element, properties));
     },
-    [pushHistory, updateElementAction],
+    [recordStep, updateElementAction],
   );
 
   const removeElement = React.useCallback<PanelHistoryApi["removeElement"]>(
     (elementId) => {
-      const current = usePanelStore.getState().model;
-      pushHistory(current);
-      futureRef.current = [];
+      recordStep();
       removeElementAction(elementId);
     },
-    [pushHistory, removeElementAction],
+    [recordStep, removeElementAction],
   );
 
   const removeElements = React.useCallback<PanelHistoryApi["removeElements"]>(
@@ -193,12 +195,10 @@ export function usePanelHistory(): PanelHistoryApi {
       if (!elementIds.length) {
         return;
       }
-      const current = usePanelStore.getState().model;
-      pushHistory(current);
-      futureRef.current = [];
+      recordStep();
       removeElementsAction(elementIds);
     },
-    [pushHistory, removeElementsAction],
+    [recordStep, removeElementsAction],
   );
 
   return {
@@ -206,6 +206,8 @@ export function usePanelHistory(): PanelHistoryApi {
     updateModel,
     undo,
     redo,
+    canUndo: availability.canUndo,
+    canRedo: availability.canRedo,
     beginMove,
     endMove,
     addElement,

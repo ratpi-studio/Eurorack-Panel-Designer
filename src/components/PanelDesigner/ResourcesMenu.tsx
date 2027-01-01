@@ -21,6 +21,8 @@ import * as styles from "./PanelDesigner.css";
 const RESOURCE_LINKS = [
   { key: "calculator", href: PAGE_PATHS.hpCalculator, Icon: Calculator },
   { key: "templates", href: PAGE_PATHS.templates, Icon: LayoutTemplate },
+  { key: "templates1u", href: PAGE_PATHS.templates1u, Icon: LayoutTemplate },
+  { key: "templatesKosmo", href: PAGE_PATHS.templatesKosmo, Icon: LayoutTemplate },
   { key: "hpToMm", href: PAGE_PATHS.hpToMm, Icon: ArrowLeftRight },
   { key: "dimensions", href: PAGE_PATHS.dimensions, Icon: Ruler },
   { key: "drillSizes", href: PAGE_PATHS.drillSizes, Icon: Drill },

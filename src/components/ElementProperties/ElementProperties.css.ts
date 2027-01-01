@@ -141,6 +141,20 @@ export const inlineButton = style({
   },
 });
 
+export const checkboxRow = style({
+  gridColumn: "span 2",
+  display: "flex",
+  alignItems: "center",
+  gap: vars.spacing.sm,
+  fontSize: "14px",
+  color: vars.color.textPrimary,
+});
+
+export const checkbox = style({
+  width: "18px",
+  height: "18px",
+});
+
 export const sectionHeader = style({
   gridColumn: "span 2",
   display: "flex",

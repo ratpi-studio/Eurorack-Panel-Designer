@@ -214,6 +214,15 @@ export function resizeElementFromHandle(
       const box = { positionMm: element.positionMm, properties: element.properties };
       return { ...element, ...resizeBox(box, direction, localDelta, sizeStepMm, rotationRad) };
     }
+    case PanelElementType.Slider: {
+      const box = { positionMm: element.positionMm, properties: element.properties };
+      const resized = resizeBox(box, direction, localDelta, sizeStepMm, rotationRad);
+      return {
+        ...element,
+        positionMm: resized.positionMm,
+        properties: { ...element.properties, ...resized.properties },
+      };
+    }
     case PanelElementType.Rectangle:
     case PanelElementType.Oval:
     case PanelElementType.Slot:

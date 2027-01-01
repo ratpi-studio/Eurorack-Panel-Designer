@@ -30,6 +30,7 @@ export function describeElementDetail(element: PanelElement): string {
       return isCircularElementProperties(element.properties)
         ? `${formatDiameterLabel(element.properties.diameterMm)} mm`
         : `${formatBoxLabel(element.properties.widthMm, element.properties.heightMm)} mm`;
+    case PanelElementType.Slider:
     case PanelElementType.Rectangle:
     case PanelElementType.Oval:
     case PanelElementType.Slot:
@@ -50,6 +51,15 @@ export function describeElementDetail(element: PanelElement): string {
     default:
       return "";
   }
+}
+
+/** Name of each element type, as the palette and the components list show it. */
+export function getElementTypeLabels(
+  paletteItems: Partial<Record<PanelElementType, { label: string }>>,
+): Record<PanelElementType, string> {
+  return Object.fromEntries(
+    Object.values(PanelElementType).map((type) => [type, paletteItems[type]?.label ?? type]),
+  ) as Record<PanelElementType, string>;
 }
 
 /** Rows of the components list, in the order the elements were placed. */

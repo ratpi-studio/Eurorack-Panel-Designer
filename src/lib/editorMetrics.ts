@@ -13,6 +13,8 @@ type EditorAction =
   | { action: "share.create" | "order.create"; outcome: Outcome }
   | {
       action:
+        | "selection.align"
+        | "selection.distribute"
         | "project.new"
         | "project.save"
         | "project.open"

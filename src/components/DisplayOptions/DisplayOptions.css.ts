@@ -113,7 +113,7 @@ export const colorValue = style({
   border: `1px solid ${vars.color.border}`,
   backgroundColor: "#0b1220",
   color: vars.color.textPrimary,
-  fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+  fontFamily: vars.font.mono,
   fontSize: "13px",
   textTransform: "uppercase",
   overflow: "hidden",

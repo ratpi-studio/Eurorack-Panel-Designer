@@ -722,6 +722,23 @@ function buildPanelSurface(model: PanelModel, mountingHoles: MountingHole[]): Su
   }
 }
 
+/**
+ * The texts and SVG patterns of the panel front, for the silkscreen of a circuit board: the same
+ * polygons as the relief of the STL. Those missing or incomplete are named in `warnings`.
+ */
+export function buildDesignSilkscreen(
+  model: PanelModel,
+  mountingHoles: MountingHole[],
+): { polygons: SurfaceMultiPolygon; warnings: string[] } {
+  const warnings: string[] = [];
+  const polygons = buildDesignLayerPolygons(
+    model,
+    buildPanelSurface(model, mountingHoles),
+    warnings,
+  );
+  return { polygons, warnings };
+}
+
 function countDrawnVertices(geometries: BufferGeometry[]): number {
   return geometries.reduce(
     (count, geometry) => count + (geometry.index?.count ?? geometry.getAttribute("position").count),

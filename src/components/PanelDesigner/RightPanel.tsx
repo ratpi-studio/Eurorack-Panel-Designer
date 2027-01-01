@@ -3,6 +3,7 @@ import {
   ChevronDown,
   CircuitBoard,
   Download,
+  DraftingCompass,
   FileBraces,
   FileCode,
   FileImage,
@@ -17,6 +18,7 @@ import {
   Share2,
   ShoppingCart,
   SlidersHorizontal,
+  Table,
   Trash2,
   X,
   type LucideIcon,
@@ -40,6 +42,7 @@ import {
 } from "@components/SelectionTools/SelectionTools";
 import { iconLabelProps } from "@components/Tooltip/TooltipLayer";
 import { describeComponents } from "@lib/componentList";
+import { canHaveMountingHoles } from "@lib/elementMountingHoles";
 import { findCrowdedElements } from "@lib/elementParts";
 import { getVisibleElements } from "@lib/elementVisibility";
 import type { ExportFormat, RightPanelTab } from "@lib/preferences";
@@ -189,6 +192,8 @@ function ProjectPanel({
     { format: "kicadSvg", label: t.projects.exportKicadSvg, Icon: CircuitBoard },
     { format: "kicadPcb", label: t.projects.exportKicadPcb, Icon: CircuitBoard },
     { format: "stl", label: t.projects.exportStl, Icon: Box },
+    { format: "dxf", label: t.projects.exportDxf, Icon: DraftingCompass },
+    { format: "drillingTable", label: t.projects.exportDrillingTable, Icon: Table },
   ];
 
   // The export menu closes on a click elsewhere or on Escape, like any menu.
@@ -505,7 +510,7 @@ function PropertiesTab({
         }}
         onRemove={onRemove}
       />
-      {selectedElement ? (
+      {selectedElement && canHaveMountingHoles(selectedElement) ? (
         <ElementMountingHoles
           config={panelModel.elementHoleConfig}
           onChangeConfig={onChangeElementHoleConfig}

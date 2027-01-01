@@ -1,5 +1,3 @@
-import type { Column } from "@salnika/uipirate";
-
 import { DEFAULT_MM_PER_HP, PANEL_WIDTH_CLEARANCE_MM, THREE_U_HEIGHT_MM } from "@lib/panelFormat";
 import { DEFAULT_MOUNTING_HOLE_CONFIG } from "@lib/panelTypes";
 
@@ -7,58 +5,16 @@ import { DataTable } from "../components/DataTable";
 import { Faq } from "../components/Faq";
 import { Prose } from "../components/Prose";
 import { Section } from "../components/Section";
+import { TEMPLATE_COLUMNS } from "../components/templateColumns";
 import { PAGE_PATHS, TEMPLATE_MAX_HP } from "../paths";
 import { REPO_URL } from "../site";
 import { getPanelTemplate, PANEL_TEMPLATES, TEMPLATE_THICKNESS_MM } from "../templates";
-import type { PanelTemplate } from "../templates";
 import type { ContentPage, FaqEntry } from "../types";
 import { DOEPFER_URL, mm } from "./shared";
 
 const holes = DEFAULT_MOUNTING_HOLE_CONFIG;
 const fourHp = getPanelTemplate(4);
 const eightHp = getPanelTemplate(8);
-
-const COLUMNS: Column<PanelTemplate>[] = [
-  {
-    key: "width",
-    header: "WIDTH",
-    variant: "id",
-    render: ({ widthHp, pagePath }) =>
-      pagePath ? <a href={pagePath}>{widthHp} HP</a> : `${widthHp} HP`,
-  },
-  { key: "panel", header: "PANEL (MM)", variant: "value", render: (row) => mm(row.widthMm) },
-  { key: "holes", header: "HOLES", variant: "value", render: (row) => row.holes.length },
-  {
-    key: "files",
-    header: "DOWNLOAD",
-    variant: "text",
-    render: ({ widthHp, files }) => (
-      <>
-        <a href={files.svg} download aria-label={`${widthHp} HP blank panel, SVG outline`}>
-          SVG
-        </a>
-        {" · "}
-        <a href={files.stl} download aria-label={`${widthHp} HP blank panel, STL`}>
-          STL
-        </a>
-        {" · "}
-        <a href={files.kicad_pcb} download aria-label={`${widthHp} HP blank panel, KiCad board`}>
-          KiCad
-        </a>
-      </>
-    ),
-  },
-  {
-    key: "editor",
-    header: "EDITOR",
-    variant: "text",
-    render: ({ widthHp, editorUrl }) => (
-      <a href={editorUrl} aria-label={`Open a blank ${widthHp} HP panel in the editor`}>
-        Open
-      </a>
-    ),
-  },
-];
 
 const FAQ: FaqEntry[] = [
   {
@@ -91,12 +47,19 @@ function Body() {
         <DataTable
           title={`BLANK PANEL TEMPLATES · 1–${TEMPLATE_MAX_HP} HP`}
           meta={`${PANEL_TEMPLATES.length} WIDTHS`}
-          columns={COLUMNS}
+          columns={TEMPLATE_COLUMNS}
           rows={[...PANEL_TEMPLATES]}
-          rowKey={(row) => String(row.widthHp)}
+          rowKey={(row) => row.width}
           minWidth="md"
           note={`Every panel is ${mm(THREE_U_HEIGHT_MM)} mm high. Holes are ${mm(holes.diameterMm)} mm across; the STL is ${TEMPLATE_THICKNESS_MM} mm thick.`}
         />
+        <Prose>
+          <p>
+            Other formats have a page of their own:{" "}
+            <a href={PAGE_PATHS.templates1u}>1U blank panels</a>, on the Intellijel and Pulp Logic
+            standards, and <a href={PAGE_PATHS.templatesKosmo}>Kosmo blank panels</a>.
+          </p>
+        </Prose>
       </Section>
 
       <Section number="02" title="What is in each file" kicker="SVG · STL · KICAD">
@@ -151,8 +114,8 @@ function Body() {
             <strong>Open</strong> starts the editor on a blank panel of that width. From there, drop
             jacks, potentiometers, switches and LEDs at the{" "}
             <a href={PAGE_PATHS.drillSizes}>hole their datasheet calls for</a>, add text and
-            patterns, and export the same three formats, or a PNG. Other heights are a click away
-            there: 1U Intellijel and Pulp Logic, 2U, 4U, Kosmo, or any size in millimeters. The{" "}
+            patterns, and export the same three formats, a DXF or a PNG. Other heights are a click
+            away there: 1U, 2U, 4U, Kosmo, or any size in millimeters. The{" "}
             <a href={PAGE_PATHS.hpCalculator}>HP and U calculator</a> tells which width a circuit
             board needs.
           </p>

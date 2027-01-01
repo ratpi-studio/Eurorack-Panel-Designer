@@ -4,6 +4,8 @@ import * as Sentry from "@sentry/react";
 export type MonitoredFlow =
   | "3d-view"
   | "autosave"
+  | "export-drilling-table"
+  | "export-dxf"
   | "export-json"
   | "export-kicad"
   | "export-png"
@@ -13,7 +15,7 @@ export type MonitoredFlow =
   // Storing a design for an Etsy order, then loading it on the order page.
   | "order-create"
   | "order-page"
-  // Merging overlapping cut-outs, for the canvas, PNG, SVG and KiCad outputs.
+  // Merging overlapping cut-outs, for the canvas, PNG, SVG, DXF and KiCad outputs.
   | "panel-surface"
   | "save-project"
   // Sharing a design by link, then loading it on its page or opening it in the editor.

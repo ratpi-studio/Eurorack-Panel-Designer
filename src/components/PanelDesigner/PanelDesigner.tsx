@@ -5,14 +5,19 @@ import {
   CopyPlus,
   Download,
   ExternalLink,
+  Keyboard,
   PanelLeft,
   PanelRight,
+  Redo2,
+  Scan,
   Scissors,
   Trash2,
+  Undo2,
   X,
 } from "lucide-react";
 import React from "react";
 
+import { IconButton } from "@components/IconButton/IconButton";
 import { PanelCanvas } from "@components/PanelCanvas/PanelCanvas";
 import type { CanvasContextMenuRequest } from "@components/PanelCanvas/useCanvasPointer";
 import { LeftPanel } from "@components/PanelDesigner/LeftPanel";
@@ -51,7 +56,14 @@ import {
   type PanelDimensions,
   type Vector2,
 } from "@lib/panelTypes";
-import { getVisibleElements } from "@lib/elementVisibility";
+import {
+  alignElements,
+  distributeElements,
+  nudgeElements,
+  type DistributionAxis,
+  type ElementAlignment,
+} from "@lib/elementAlignment";
+import { getVisibleElements, isElementInteractive } from "@lib/elementVisibility";
 import { recordEditorAction } from "@lib/editorMetrics";
 import { isOrderingEnabled } from "@lib/order";
 import type { PanelFormat, PanelSystem } from "@lib/panelFormat";
@@ -79,6 +91,15 @@ const DEFAULT_ZOOM = 1;
 const DEFAULT_PAN: Vector2 = { x: 0, y: 0 };
 const MIN_ZOOM = 0.25;
 const MAX_ZOOM = 4;
+// How far an arrow key moves the selection, and with Shift, which turns snapping off elsewhere.
+const NUDGE_MM = 1;
+const FINE_NUDGE_MM = 0.1;
+const NUDGE_DIRECTIONS: Partial<Record<string, Vector2>> = {
+  ArrowLeft: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 },
+  ArrowUp: { x: 0, y: -1 },
+  ArrowDown: { x: 0, y: 1 },
+};
 const CHANGELOG_URL =
   "https://github.com/ratpi-studio/Eurorack-Panel-Designer/blob/master/CHANGELOG.md";
 const LazyPanel3DView = React.lazy(() =>
@@ -183,6 +204,8 @@ export function PanelDesigner() {
     updateModel,
     undo,
     redo,
+    canUndo,
+    canRedo,
     beginMove,
     endMove,
     addElement,
@@ -231,6 +254,41 @@ export function PanelDesigner() {
     );
   }, [panelModel.elements, patternTool, selectedElementIds]);
 
+  // Hidden and locked elements stay put, as when the selection is dragged on the canvas.
+  const movableSelection = React.useMemo(() => {
+    const ids = new Set(selectedElementIds);
+    return panelModel.elements.filter(
+      (element) => ids.has(element.id) && isElementInteractive(element),
+    );
+  }, [panelModel.elements, selectedElementIds]);
+
+  const handleAlignSelection = React.useCallback(
+    (alignment: ElementAlignment) => {
+      // A single element has nothing to line up with but the panel.
+      const { widthMm, heightMm } = panelModel.dimensions;
+      const frame =
+        movableSelection.length === 1
+          ? { minX: 0, maxX: widthMm, minY: 0, maxY: heightMm }
+          : undefined;
+      beginMove();
+      moveElements(alignElements(movableSelection, alignment, frame));
+      endMove();
+      recordEditorAction({ action: "selection.align" });
+    },
+    [beginMove, endMove, movableSelection, moveElements, panelModel.dimensions],
+  );
+
+  const handleDistributeSelection = React.useCallback(
+    (axis: DistributionAxis) => {
+      beginMove();
+      moveElements(distributeElements(movableSelection, axis));
+      endMove();
+      recordEditorAction({ action: "selection.distribute" });
+    },
+    [beginMove, endMove, movableSelection, moveElements],
+  );
+
+  const [showShortcuts, setShowShortcuts] = React.useState(false);
   const [contextMenu, setContextMenu] = React.useState<{ x: number; y: number } | null>(null);
   const closeContextMenu = React.useCallback(() => setContextMenu(null), []);
 
@@ -404,6 +462,8 @@ export function PanelDesigner() {
     handleExportStl,
     handleExportKicadSvg,
     handleExportKicadPcb,
+    handleExportDxf,
+    handleExportDrillingTable,
     exportFormat,
     setExportFormat,
     handleReset,
@@ -612,8 +672,28 @@ export function PanelDesigner() {
     setCalibrationPoints(null);
   }
 
+  const isDialogOpen =
+    isStlModalOpen ||
+    isSvgArtworkModalOpen ||
+    isChangelogOpen ||
+    isOrderDialogOpen ||
+    isShareDialogOpen ||
+    confirmDialog !== null;
+
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      // A dialog takes the keyboard: no shortcut may change the design behind it. The order and
+      // share dialogs close themselves on Escape, the others close here.
+      if (isDialogOpen) {
+        if (event.key === "Escape") {
+          setIsStlModalOpen(false);
+          setIsSvgArtworkModalOpen(false);
+          setIsChangelogOpen(false);
+          setConfirmDialog(null);
+        }
+        return;
+      }
+
       const target = event.target as HTMLElement | null;
       const isEditingField =
         target &&
@@ -652,6 +732,38 @@ export function PanelDesigner() {
         if (!isButton) {
           event.preventDefault();
           applyPattern();
+        }
+        return;
+      }
+
+      // Tabs, menus and selects keep the arrow keys for themselves.
+      const direction = NUDGE_DIRECTIONS[event.key];
+      if (
+        direction &&
+        !isEditingField &&
+        target?.tagName !== "SELECT" &&
+        !event.defaultPrevented &&
+        !(event.metaKey || event.ctrlKey || event.altKey) &&
+        !patternTool &&
+        !isCalibrating
+      ) {
+        const stepMm = event.shiftKey ? FINE_NUDGE_MM : NUDGE_MM;
+        const offsetMm = { x: direction.x * stepMm, y: direction.y * stepMm };
+        if (referenceImageSelected && referenceImage) {
+          event.preventDefault();
+          updateReferenceImage({
+            positionMm: {
+              x: referenceImage.positionMm.x + offsetMm.x,
+              y: referenceImage.positionMm.y + offsetMm.y,
+            },
+          });
+        } else if (movableSelection.length > 0) {
+          event.preventDefault();
+          // A key held down is one step to undo.
+          if (!event.repeat) {
+            beginMove();
+          }
+          moveElements(nudgeElements(movableSelection, offsetMm));
         }
         return;
       }
@@ -703,8 +815,12 @@ export function PanelDesigner() {
     };
   }, [
     applyPattern,
+    beginMove,
     cancelPattern,
+    movableSelection,
+    moveElements,
     patternTool,
+    updateReferenceImage,
     clearSelection,
     cutSelection,
     duplicateSelection,
@@ -714,6 +830,7 @@ export function PanelDesigner() {
     handleRemoveReferenceImage,
     handleUndoDeleteProject,
     isCalibrating,
+    isDialogOpen,
     referenceImage,
     referenceImageSelected,
     redo,
@@ -829,12 +946,24 @@ export function PanelDesigner() {
         recordEditorAction({ action: "palette.select", element_type: type });
         setRightPanelTab("properties");
       }
+      // The drawer would cover the canvas the element is placed on.
+      if (type && isCompact) {
+        setShowLeftPanel(false);
+      }
       // Elements are placed on the 2D canvas: bring it back next to the 3D view.
       if (type && viewMode === "3d") {
         setViewMode("split");
       }
     },
-    [clearSelection, setPlacementType, setRightPanelTab, setViewMode, viewMode],
+    [
+      clearSelection,
+      isCompact,
+      setPlacementType,
+      setRightPanelTab,
+      setShowLeftPanel,
+      setViewMode,
+      viewMode,
+    ],
   );
 
   const handleOpenSvgArtworkModal = React.useCallback(() => {
@@ -926,88 +1055,22 @@ export function PanelDesigner() {
     [updateReferenceImage],
   );
 
-  const exportButtonLabel = React.useMemo(() => {
-    switch (exportFormat) {
-      case "png":
-        return t.projects.exportPng;
-      case "stl":
-        return t.projects.exportStl;
-      case "kicadSvg":
-        return t.projects.exportKicadSvg;
-      case "kicadPcb":
-        return t.projects.exportKicadPcb;
-      case "svg":
-      default:
-        return t.projects.exportSvg;
-    }
-  }, [
-    exportFormat,
-    t.projects.exportKicadPcb,
-    t.projects.exportKicadSvg,
-    t.projects.exportPng,
-    t.projects.exportStl,
-    t.projects.exportSvg,
-  ]);
+  // One entry per format: a new one cannot be left out.
+  const exporters: Record<ExportFormat, { label: string; run: () => void }> = {
+    svg: { label: t.projects.exportSvg, run: handleExportSvg },
+    png: { label: t.projects.exportPng, run: handleExportPng },
+    stl: { label: t.projects.exportStl, run: openStlExportModal },
+    dxf: { label: t.projects.exportDxf, run: handleExportDxf },
+    kicadSvg: { label: t.projects.exportKicadSvg, run: handleExportKicadSvg },
+    kicadPcb: { label: t.projects.exportKicadPcb, run: handleExportKicadPcb },
+    drillingTable: { label: t.projects.exportDrillingTable, run: handleExportDrillingTable },
+  };
 
-  const handleExportClick = React.useCallback(() => {
-    switch (exportFormat) {
-      case "png":
-        handleExportPng();
-        return;
-      case "stl":
-        openStlExportModal();
-        return;
-      case "kicadSvg":
-        handleExportKicadSvg();
-        return;
-      case "kicadPcb":
-        handleExportKicadPcb();
-        return;
-      case "svg":
-      default:
-        handleExportSvg();
-    }
-  }, [
-    exportFormat,
-    handleExportKicadPcb,
-    handleExportKicadSvg,
-    handleExportPng,
-    handleExportSvg,
-    openStlExportModal,
-  ]);
-
-  const handleSelectExportFormat = React.useCallback(
-    (format: ExportFormat) => {
-      setExportFormat(format);
-      setIsExportMenuOpen(false);
-
-      switch (format) {
-        case "png":
-          handleExportPng();
-          return;
-        case "stl":
-          openStlExportModal();
-          return;
-        case "kicadSvg":
-          handleExportKicadSvg();
-          return;
-        case "kicadPcb":
-          handleExportKicadPcb();
-          return;
-        case "svg":
-        default:
-          handleExportSvg();
-      }
-    },
-    [
-      handleExportKicadPcb,
-      handleExportKicadSvg,
-      handleExportPng,
-      handleExportSvg,
-      openStlExportModal,
-      setExportFormat,
-    ],
-  );
+  const handleSelectExportFormat = (format: ExportFormat) => {
+    setExportFormat(format);
+    setIsExportMenuOpen(false);
+    exporters[format].run();
+  };
 
   const handleConfirmStlExport = React.useCallback(() => {
     const thickness = Number.parseFloat(stlThicknessInput);
@@ -1213,10 +1276,10 @@ export function PanelDesigner() {
     onImportJson: handleImportJson,
     onReferenceFileChange: handleReferenceFileChange,
     exportFormat,
-    exportButtonLabel,
+    exportButtonLabel: exporters[exportFormat].label,
     isExportMenuOpen,
     onToggleExportMenu: handleToggleExportMenu,
-    onExportClick: handleExportClick,
+    onExportClick: exporters[exportFormat].run,
     onExportJson: handleExportJson,
     onSelectExportFormat: handleSelectExportFormat,
     onShare: () => {
@@ -1337,6 +1400,9 @@ export function PanelDesigner() {
       onCut: cutSelection,
       onPaste: paste,
       onDuplicate: duplicateSelection,
+      movableCount: movableSelection.length,
+      onAlign: handleAlignSelection,
+      onDistribute: handleDistributeSelection,
       onStart: handleStartPattern,
       onChange: patternCommand.change,
       onApply: applyPattern,
@@ -1385,6 +1451,38 @@ export function PanelDesigner() {
           <div className={styles.canvasColumn}>
             <div className={styles.canvasToolbar}>
               <ViewModeSwitch t={t} value={viewMode} onChange={setViewMode} />
+              <div className={styles.canvasActions}>
+                <IconButton
+                  label={`${t.shortcuts.undo} (${t.shortcuts.undoShortcut})`}
+                  icon={Undo2}
+                  variant="ghost"
+                  disabled={!canUndo}
+                  onClick={undo}
+                />
+                <IconButton
+                  label={`${t.shortcuts.redo} (${t.shortcuts.redoShortcut})`}
+                  icon={Redo2}
+                  variant="ghost"
+                  disabled={!canRedo}
+                  onClick={redo}
+                />
+                <IconButton
+                  label={t.display.reset}
+                  icon={Scan}
+                  variant="ghost"
+                  onClick={resetView}
+                />
+                <span className={styles.keyboardOnly}>
+                  <IconButton
+                    label={t.shortcuts.title}
+                    icon={Keyboard}
+                    variant="ghost"
+                    aria-expanded={showShortcuts}
+                    aria-pressed={showShortcuts}
+                    onClick={() => setShowShortcuts((shown) => !shown)}
+                  />
+                </span>
+              </div>
               {isCompact ? (
                 <div className={styles.compactToggles}>
                   <button
@@ -1514,24 +1612,34 @@ export function PanelDesigner() {
                 </div>
               ) : null}
             </div>
-            <div className={styles.shortcuts}>
-              <span className={styles.key}>{t.shortcuts.shift}</span>
-              <span className={styles.shortcutLabel}>{t.shortcuts.disableSnap}</span>
-              <span className={styles.key}>{t.shortcuts.esc}</span>
-              <span className={styles.shortcutLabel}>{t.shortcuts.cancelPlacement}</span>
-              <span className={styles.key}>{t.shortcuts.deleteKey}</span>
-              <span className={styles.shortcutLabel}>{t.shortcuts.deleteSelection}</span>
-              <span className={styles.key}>{t.shortcuts.undoShortcut}</span>
-              <span className={styles.shortcutLabel}>{t.shortcuts.undo}</span>
-              <span className={styles.key}>{t.shortcuts.redoShortcut}</span>
-              <span className={styles.shortcutLabel}>{t.shortcuts.redo}</span>
-              <span className={styles.key}>{t.shortcuts.copyPasteShortcut}</span>
-              <span className={styles.shortcutLabel}>{t.shortcuts.copyPaste}</span>
-              <span className={styles.key}>{t.shortcuts.duplicateShortcut}</span>
-              <span className={styles.shortcutLabel}>{t.shortcuts.duplicate}</span>
-              <span className={styles.key}>{t.shortcuts.rightClick}</span>
-              <span className={styles.shortcutLabel}>{t.shortcuts.contextMenu}</span>
-            </div>
+            {showShortcuts ? (
+              <div className={styles.shortcuts}>
+                <span className={styles.key}>{t.shortcuts.shift}</span>
+                <span className={styles.shortcutLabel}>{t.shortcuts.disableSnap}</span>
+                <span className={styles.key}>{t.shortcuts.nudgeShortcut}</span>
+                <span className={styles.shortcutLabel}>{t.shortcuts.nudge(NUDGE_MM)}</span>
+                <span className={styles.key}>{t.shortcuts.fineNudgeShortcut}</span>
+                <span className={styles.shortcutLabel}>{t.shortcuts.nudge(FINE_NUDGE_MM)}</span>
+                <span className={styles.key}>{t.shortcuts.esc}</span>
+                <span className={styles.shortcutLabel}>{t.shortcuts.cancelPlacement}</span>
+                <span className={styles.key}>{t.shortcuts.deleteKey}</span>
+                <span className={styles.shortcutLabel}>{t.shortcuts.deleteSelection}</span>
+                <span className={styles.key}>{t.shortcuts.undoShortcut}</span>
+                <span className={styles.shortcutLabel}>{t.shortcuts.undo}</span>
+                <span className={styles.key}>{t.shortcuts.redoShortcut}</span>
+                <span className={styles.shortcutLabel}>{t.shortcuts.redo}</span>
+                <span className={styles.key}>{t.shortcuts.copyPasteShortcut}</span>
+                <span className={styles.shortcutLabel}>{t.shortcuts.copyPaste}</span>
+                <span className={styles.key}>{t.shortcuts.duplicateShortcut}</span>
+                <span className={styles.shortcutLabel}>{t.shortcuts.duplicate}</span>
+                <span className={styles.key}>{t.shortcuts.wheel}</span>
+                <span className={styles.shortcutLabel}>{t.shortcuts.zoom}</span>
+                <span className={styles.key}>{t.shortcuts.rightDrag}</span>
+                <span className={styles.shortcutLabel}>{t.shortcuts.pan}</span>
+                <span className={styles.key}>{t.shortcuts.rightClick}</span>
+                <span className={styles.shortcutLabel}>{t.shortcuts.contextMenu}</span>
+              </div>
+            ) : null}
           </div>
           {rightVisible ? (
             <RightPanel

@@ -12,7 +12,14 @@ import {
   type Vector2,
 } from "@lib/panelTypes";
 import type { PanelSystem } from "@lib/panelFormat";
-import { DEFAULT_KNOB_ID, getDefaultPartId, getPart, type PartElementType } from "@lib/parts";
+import { applySliderPart } from "@lib/elementParts";
+import {
+  DEFAULT_KNOB_ID,
+  DEFAULT_SLIDER_PART_ID,
+  getDefaultPartId,
+  getPart,
+  type PartElementType,
+} from "@lib/parts";
 import { DEFAULT_SVG_ARTWORK_COLOR } from "@lib/svgArtwork";
 import { DEFAULT_TEXT_FONT_ID } from "@lib/text/textFonts";
 
@@ -118,6 +125,14 @@ export function createPanelElement(
         positionMm,
         mountingHolesEnabled: false,
         properties: partProperties("switch", system),
+      };
+    case PanelElementType.Slider:
+      return {
+        id: generateElementId(),
+        type,
+        positionMm,
+        mountingHolesEnabled: false,
+        properties: applySliderPart(DEFAULT_SLIDER_PART_ID, ""),
       };
     case PanelElementType.Rectangle:
       return {

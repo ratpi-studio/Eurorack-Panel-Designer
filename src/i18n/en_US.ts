@@ -1,5 +1,7 @@
+import type { DistributionAxis, ElementAlignment } from "@lib/elementAlignment";
 import type { OneUSpec, PanelFormatKey } from "@lib/panelFormat";
-import type { KnobId, PartId } from "@lib/parts";
+import type { KnobId, PartId, SliderPartId } from "@lib/parts";
+import type { ExportFormat } from "@lib/preferences";
 import type { PanelSize } from "@lib/share";
 import type { TextFontId } from "@lib/text/textFonts";
 
@@ -26,7 +28,15 @@ interface Translations {
     resources: {
       label: string;
       links: Record<
-        "calculator" | "templates" | "hpToMm" | "dimensions" | "drillSizes" | "printing" | "kicad",
+        | "calculator"
+        | "templates"
+        | "templates1u"
+        | "templatesKosmo"
+        | "hpToMm"
+        | "dimensions"
+        | "drillSizes"
+        | "printing"
+        | "kicad",
         string
       >;
     };
@@ -186,6 +196,20 @@ interface Translations {
     knob: string;
     noKnob: string;
     knobOptions: Record<KnobId, string>;
+    sliderPartOptions: Record<SliderPartId, string>;
+    customSlider: string;
+    sliderPartHint: (
+      widthMm: string,
+      lengthMm: string,
+      screwDiameterMm: string,
+      screwSpacingMm: string,
+    ) => string;
+    useRecommendedSizes: string;
+    openingWidth: string;
+    openingLength: string;
+    screwHoles: string;
+    screwSpacing: string;
+    screwDiameter: string;
     crowdedHardware: string;
   };
   selectionTools: {
@@ -201,6 +225,9 @@ interface Translations {
     duplicateKeys: string;
     deleteKeys: string;
     applyKeys: string;
+    align: Record<ElementAlignment, string>;
+    centerOnPanel: Record<"centerX" | "centerY", string>;
+    distribute: Record<DistributionAxis, string>;
     mirror: string;
     rectangular: string;
     circular: string;
@@ -279,6 +306,8 @@ interface Translations {
     exportKicadSvg: string;
     exportKicadPcb: string;
     exportStl: string;
+    exportDxf: string;
+    exportDrillingTable: string;
     exportMenuLabel: string;
     exportTermsNotice: string;
     exportTermsLink: string;
@@ -293,7 +322,9 @@ interface Translations {
     unsavedChanges: string;
     savedPlaceholder: string;
     deleteSelected: (name: string) => string;
-    exportFormatShort: Record<"svg" | "png" | "kicadSvg" | "kicadPcb" | "stl", string>;
+    exportFormatShort: Record<ExportFormat, string>;
+    /** Names the panel's own mounting holes, and those around elements, in the drilling table. */
+    drillingTableMountingHole: string;
     messages: {
       saveSuccess: (name: string) => string;
       saveError: (name: string) => string;
@@ -311,12 +342,17 @@ interface Translations {
       svgError: string;
       kicadSvgExport: string;
       kicadPcbExport: string;
+      kicadPcbExportWithWarnings: (count: number) => string;
       kicadError: string;
+      dxfExport: string;
+      dxfError: string;
+      drillingTableExport: string;
+      drillingTableError: string;
       stlExport: string;
       stlExportWithWarnings: (count: number) => string;
       stlError: string;
       reset: string;
-      openedWidth: (widthHp: number) => string;
+      openedPanel: (width: string) => string;
       confirmSaveBeforeNew: string;
       confirmDeleteSelected: (name: string) => string;
       confirmReset: string;
@@ -431,8 +467,16 @@ interface Translations {
     openError: string;
   };
   shortcuts: {
+    title: string;
     shift: string;
     disableSnap: string;
+    nudge: (stepMm: number) => string;
+    nudgeShortcut: string;
+    fineNudgeShortcut: string;
+    wheel: string;
+    zoom: string;
+    rightDrag: string;
+    pan: string;
     esc: string;
     cancelPlacement: string;
     deleteKey: string;
@@ -482,6 +526,8 @@ export const enUS: Translations = {
       links: {
         calculator: "HP and U calculator",
         templates: "Blank panel templates",
+        templates1u: "1U blank panel templates",
+        templatesKosmo: "Kosmo blank panel templates",
         hpToMm: "HP to mm table",
         dimensions: "Panel dimensions",
         drillSizes: "Drill sizes for parts",
@@ -570,7 +616,23 @@ export const enUS: Translations = {
     rotationLabel: "Element rotation",
   },
   selectionTools: {
-    title: "Copy, mirror & pattern",
+    title: "Copy, align & pattern",
+    align: {
+      left: "Align left",
+      centerX: "Align centers on a vertical line",
+      right: "Align right",
+      top: "Align top",
+      centerY: "Align centers on a horizontal line",
+      bottom: "Align bottom",
+    },
+    centerOnPanel: {
+      centerX: "Center on the panel, left to right",
+      centerY: "Center on the panel, top to bottom",
+    },
+    distribute: {
+      horizontal: "Space evenly, left to right",
+      vertical: "Space evenly, top to bottom",
+    },
     copy: "Copy",
     cut: "Cut",
     paste: "Paste",
@@ -664,6 +726,11 @@ export const enUS: Translations = {
         description: "Toggle switch",
         color: "#facc15",
       },
+      slider: {
+        label: "Slider",
+        description: "Slide pot or slide switch, with its screw holes",
+        color: "#818cf8",
+      },
       led: {
         label: "LED",
         description: "Indicator LED",
@@ -739,7 +806,7 @@ export const enUS: Translations = {
     empty: "Select an element to view its properties.",
     multiSelection: (count: number) => `${count} elements selected`,
     multiSelectionHint:
-      "Multi-selection is active. Drag elements on the canvas to move the group, copy, mirror or repeat it below, or press Delete to remove it.",
+      "Multi-selection is active. Drag elements on the canvas or use the arrow keys to move the group, align, copy, mirror or repeat it above, or press Delete to remove it.",
     posX: "Position X (mm)",
     posY: "Position Y (mm)",
     rotation: "Rotation (°)",
@@ -809,8 +876,25 @@ export const enUS: Translations = {
       roganPt2ps: "Rogan PT-2PS, medium",
       roganPt3ps: "Rogan PT-3PS, large",
     },
+    sliderPartOptions: {
+      slidePot20: "20 mm slide pot · Bourns PTL, PTA, Alpha RA2045F",
+      slidePot30: "30 mm slide pot · Bourns PTL, PTA, Alpha RA3045F",
+      slidePot45: "45 mm slide pot · Bourns PTL, PTA, Alpha RA4545F",
+      slidePot60: "60 mm slide pot · Bourns PTL, PTA, Alpha RA6043F",
+      slideSwitchSpdt: "Slide switch, SPDT · E-Switch 500, TS-13 size",
+      slideSwitchDpdt: "Slide switch, DPDT · E-Switch 500, TS-11 size",
+    },
+    customSlider: "Custom slider",
+    sliderPartHint: (widthMm, lengthMm, screwDiameterMm, screwSpacingMm) =>
+      `Recommended slot ${widthMm} × ${lengthMm} mm, screws Ø${screwDiameterMm} mm, ${screwSpacingMm} mm apart.`,
+    useRecommendedSizes: "Use these sizes",
+    openingWidth: "Slot width (mm)",
+    openingLength: "Slot length (mm)",
+    screwHoles: "Screw holes",
+    screwSpacing: "Spacing (mm)",
+    screwDiameter: "Hole Ø (mm)",
     crowdedHardware:
-      "Too close to another component: a knob, nut, washer or socket head overlaps. Move them apart.",
+      "Too close to another component: a knob, slider cap, nut, washer or socket head overlaps. Move them apart.",
   },
   svgArtwork: {
     title: "Add SVG",
@@ -838,6 +922,8 @@ export const enUS: Translations = {
     exportKicadSvg: "Export KiCad Edge SVG",
     exportKicadPcb: "Export KiCad PCB",
     exportStl: "Export STL",
+    exportDxf: "Export DXF",
+    exportDrillingTable: "Export drilling table (CSV)",
     exportMenuLabel: "Choose export format",
     exportTermsNotice: "For personal use: do not sell these files, nor panels made from them.",
     exportTermsLink: "Terms of use",
@@ -858,7 +944,10 @@ export const enUS: Translations = {
       kicadSvg: "KiCad SVG",
       kicadPcb: "KiCad PCB",
       stl: "STL",
+      dxf: "DXF",
+      drillingTable: "CSV",
     },
+    drillingTableMountingHole: "Mounting hole",
     messages: {
       saveSuccess: (name: string) => `Project "${name}" saved.`,
       saveError: (name: string) =>
@@ -877,13 +966,19 @@ export const enUS: Translations = {
       svgError: "Failed to generate SVG export.",
       kicadSvgExport: "KiCad Edge.Cuts SVG created.",
       kicadPcbExport: "KiCad PCB export created.",
+      kicadPcbExportWithWarnings: (count: number) =>
+        `KiCad PCB export created. ${count} SVG pattern${count === 1 ? " or text is" : "s or texts are"} missing or incomplete on the silkscreen.`,
       kicadError: "Failed to generate KiCad export.",
+      dxfExport: "DXF export created.",
+      dxfError: "Failed to generate the DXF export.",
+      drillingTableExport: "Drilling table created.",
+      drillingTableError: "Failed to generate the drilling table.",
       stlExport: "STL export created.",
       stlExportWithWarnings: (count: number) =>
         `STL export created. ${count} SVG pattern${count === 1 ? " or text is" : "s or texts are"} missing or incomplete in the model.`,
       stlError: "Failed to generate STL export.",
       reset: "Design reset.",
-      openedWidth: (widthHp: number) => `New blank ${widthHp} HP panel.`,
+      openedPanel: (width: string) => `New blank ${width} panel.`,
       confirmSaveBeforeNew: "Save current project before creating a new one?",
       confirmDeleteSelected: (name: string) => `Delete saved project "${name}"?`,
       confirmReset: "Reset the current design?",
@@ -1038,8 +1133,16 @@ export const enUS: Translations = {
     openError: "The shared design could not be opened.",
   },
   shortcuts: {
+    title: "Keyboard and mouse shortcuts",
     shift: "Shift",
     disableSnap: "Hold to disable snap",
+    nudge: (stepMm) => `Move the selection by ${stepMm} mm`,
+    nudgeShortcut: "Arrows",
+    fineNudgeShortcut: "Shift + Arrows",
+    wheel: "Wheel",
+    zoom: "Zoom",
+    rightDrag: "Right drag",
+    pan: "Move the view",
     esc: "Esc",
     cancelPlacement: "Cancel placement",
     deleteKey: "Delete",

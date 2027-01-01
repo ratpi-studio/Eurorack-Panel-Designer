@@ -42,7 +42,7 @@ function roundMm(value: number): number {
   return Math.round(value * POSITION_PRECISION) / POSITION_PRECISION;
 }
 
-function roundPoint(point: Vector2): Vector2 {
+export function roundPoint(point: Vector2): Vector2 {
   return { x: roundMm(point.x), y: roundMm(point.y) };
 }
 

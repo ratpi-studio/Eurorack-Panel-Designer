@@ -1,6 +1,7 @@
 import { darkColors } from "@salnika/uipirate";
 
-import { UI_FONTS } from "./fonts";
+import { UI_FONTS } from "@styles/uiFonts";
+
 import type { IslandId } from "./islands/entries";
 import { absoluteUrl, OG_IMAGE_HEIGHT, OG_IMAGE_PATH, OG_IMAGE_WIDTH, SITE_NAME } from "./site";
 import { jsonLdScript, pageStructuredData } from "./structuredData";

@@ -4,10 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="/images/favicon.png" />
+    <link
+      rel="preload"
+      href="/fonts/ui/geist/Geist-Variable-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <title>Eurorack Panel Designer — free online front panel editor with STL export</title>
     <meta
       name="description"
-      content="Design Eurorack front panels in the browser: real part holes from their datasheets, HP to mm conversion, live 3D preview, and STL, SVG, PNG and KiCad Edge.Cuts exports. Free and open source, no account."
+      content="Design Eurorack front panels in the browser: real part holes from their datasheets, HP to mm conversion, live 3D preview, and STL, SVG, PNG, DXF and KiCad exports. Free and open source, no account."
     />
     <link rel="canonical" href="https://www.eurorackpanel.com/" />
     <meta name="theme-color" content="#020617" />
@@ -19,7 +26,7 @@
     />
     <meta
       property="og:description"
-      content="Design Eurorack front panels in the browser: real part holes from their datasheets, HP to mm conversion, live 3D preview, and STL, SVG, PNG and KiCad Edge.Cuts exports. Free and open source, no account."
+      content="Design Eurorack front panels in the browser: real part holes from their datasheets, HP to mm conversion, live 3D preview, and STL, SVG, PNG, DXF and KiCad exports. Free and open source, no account."
     />
     <meta property="og:url" content="https://www.eurorackpanel.com/" />
     <meta property="og:image" content="https://www.eurorackpanel.com/images/og.png" />
@@ -36,7 +43,7 @@
     />
     <meta
       name="twitter:description"
-      content="Design Eurorack front panels in the browser: real part holes from their datasheets, HP to mm conversion, live 3D preview, and STL, SVG, PNG and KiCad Edge.Cuts exports. Free and open source, no account."
+      content="Design Eurorack front panels in the browser: real part holes from their datasheets, HP to mm conversion, live 3D preview, and STL, SVG, PNG, DXF and KiCad exports. Free and open source, no account."
     />
     <meta name="twitter:image" content="https://www.eurorackpanel.com/images/og.png" />
     <meta name="msvalidate.01" content="D2CC8CD0D97C145395B823CE30E46428" />
@@ -50,7 +57,7 @@
         "applicationSubCategory": "CAD",
         "operatingSystem": "Any, in a web browser",
         "browserRequirements": "Requires a browser with WebGL for the 3D preview",
-        "description": "Design Eurorack front panels in the browser: real part holes from their datasheets, HP to mm conversion, live 3D preview, and STL, SVG, PNG and KiCad Edge.Cuts exports. Free and open source, no account.",
+        "description": "Design Eurorack front panels in the browser: real part holes from their datasheets, HP to mm conversion, live 3D preview, and STL, SVG, PNG, DXF and KiCad exports. Free and open source, no account.",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
         "license": "https://opensource.org/licenses/MIT",
@@ -68,7 +75,7 @@
           "Mounting holes generated on the 5.08 mm rail grid",
           "Text in five bundled fonts and SVG patterns, raised for a two-colour 3D print",
           "Live 3D preview of the exported panel",
-          "Exports: STL, SVG, PNG, JSON and KiCad Edge.Cuts"
+          "Exports: STL, SVG, PNG, DXF, KiCad, JSON and a drilling table"
         ]
       }
     </script>
@@ -237,7 +244,7 @@
         text-align: center;
         background: #020617;
         color: #e2e8f0;
-        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-family: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
       }
       #boot-splash h1 {
         margin: 0;
@@ -339,7 +346,7 @@
         margin: 0 auto;
         padding: 40px 20px 64px;
         color: #64748b;
-        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-family: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
         font-size: 0.95rem;
         line-height: 1.6;
       }
@@ -361,7 +368,7 @@
         </h1>
         <p>
           Free online editor for Eurorack front panels: real part holes, live 3D preview, and STL,
-          SVG, PNG and KiCad exports.
+          SVG, PNG, DXF and KiCad exports.
         </p>
         <div class="sphere" aria-hidden="true">
           <i class="meridian" style="--a: 10deg"></i>
@@ -410,6 +417,8 @@
           Tools and reference tables:
           <a href="/eurorack-hp-calculator/">HP and U calculator</a>,
           <a href="/eurorack-panel-templates/">blank panel templates</a>,
+          <a href="/eurorack-1u-panel-templates/">1U templates</a>,
+          <a href="/kosmo-panel-templates/">Kosmo templates</a>,
           <a href="/eurorack-hp-to-mm/">HP to mm</a>,
           <a href="/eurorack-panel-dimensions/">panel dimensions</a>,
           <a href="/eurorack-drill-sizes/">drill sizes</a>,
